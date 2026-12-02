@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut, apiPostForm, escapeHtml } from '../../js/api.js';
+import { apiGet, apiPost, apiPut, apiPostForm, apiPostFormProgress, escapeHtml } from '../../js/api.js';
 import { LiveCamera } from '../../js/camera.js';
 import { getCurrentPosition, watchPosition, clearWatch } from '../../js/geolocation.js';
 import { subscribeToPushNotifications, isPushSupported, getNotificationPermission } from '../../js/push-client.js';
@@ -614,15 +614,75 @@ const otWorkFileEl = document.getElementById('overtime-work-attachment');
 const otFileInfoEl = document.getElementById('overtime-file-info');
 const otFileNameEl = document.getElementById('overtime-file-name');
 
+// Lampiran hasil kerja lembur yang SUDAH dibaca ke memori HP (dan dikecilkan bila gambar).
+// Dibaca saat dipilih, bukan saat dikirim: berkas dari Google Drive/penyimpanan awan atau
+// yang izinnya kedaluwarsa bisa macet dibaca di tengah unggahan -> server menunggu
+// lalu 408 (terjadi 2 Des 2026). Gambar besar dikecilkan agar unggahan cepat di sinyal lemah.
+let otPreparedFile = null;
+const OT_MAX_BYTES = 10 * 1024 * 1024; // sama dengan batas server (uploadConfig.js)
+
+async function kecilkanGambar(file, maxDim = 1920, quality = 0.8) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('gambar tidak bisa dibuka'));
+      el.src = url;
+    });
+    const skala = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.naturalWidth * skala);
+    canvas.height = Math.round(img.naturalHeight * skala);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+    if (!blob || blob.size >= file.size) return file; // tidak lebih kecil: pakai aslinya
+    const nama = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+    return new File([blob], nama, { type: 'image/jpeg' });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function siapkanLampiranLembur(f) {
+  // Paksa baca isi berkas sekarang (salinan di memori); gagal = berkas belum ada di HP.
+  let salinan;
+  try {
+    salinan = new File([await f.arrayBuffer()], f.name, { type: f.type || 'application/octet-stream' });
+  } catch (e) {
+    throw new Error('Berkas tidak bisa dibaca. Jika berkas dari Google Drive/WhatsApp, unduh/simpan dulu ke HP lalu pilih lagi.');
+  }
+  if (/^image\/(jpeg|png|webp)$/.test(salinan.type) && salinan.size > 1.5 * 1024 * 1024) {
+    try { salinan = await kecilkanGambar(salinan); } catch (e) { /* tetap kirim aslinya */ }
+  }
+  if (salinan.size > OT_MAX_BYTES) {
+    throw new Error(`Ukuran berkas ${(salinan.size / 1048576).toFixed(1)} MB, maksimal 10 MB. Kecilkan/kompres dulu (mis. foto layar atau PDF yang lebih ringan).`);
+  }
+  return salinan;
+}
+
 if (otWorkFileEl) {
-  otWorkFileEl.addEventListener('change', () => {
-    if (otWorkFileEl.files && otWorkFileEl.files[0]) {
-      const f = otWorkFileEl.files[0];
-      const sizeMb = (f.size / (1024 * 1024)).toFixed(2);
-      if (otFileNameEl) otFileNameEl.textContent = `${f.name} (${sizeMb} MB)`;
-      if (otFileInfoEl) otFileInfoEl.classList.remove('hidden');
-    } else {
+  otWorkFileEl.addEventListener('change', async () => {
+    otPreparedFile = null;
+    hideAlert();
+    const f = otWorkFileEl.files && otWorkFileEl.files[0];
+    if (!f) {
       if (otFileInfoEl) otFileInfoEl.classList.add('hidden');
+      return;
+    }
+    if (otFileNameEl) otFileNameEl.textContent = `${f.name} (menyiapkan...)`;
+    if (otFileInfoEl) otFileInfoEl.classList.remove('hidden');
+    try {
+      const siap = await siapkanLampiranLembur(f);
+      if (otWorkFileEl.files[0] !== f) return; // sudah diganti berkas lain
+      otPreparedFile = siap;
+      const sizeMb = (siap.size / (1024 * 1024)).toFixed(2);
+      const info = siap.size < f.size ? ' — sudah dikecilkan' : '';
+      if (otFileNameEl) otFileNameEl.textContent = `${f.name} (${sizeMb} MB${info})`;
+    } catch (err) {
+      otWorkFileEl.value = '';
+      if (otFileInfoEl) otFileInfoEl.classList.add('hidden');
+      showAlert(err.message);
     }
   });
 }
@@ -708,6 +768,10 @@ if (otCaptureBtn) {
         showAlert('Bukti / berkas hasil kerja lembur (PDF, Gambar, atau Dokumen) wajib dilampirkan sebelum Clock Out.');
         return;
       }
+      if (!otPreparedFile) {
+        showAlert('Berkas hasil kerja masih disiapkan atau gagal dibaca. Tunggu sebentar, atau pilih ulang berkasnya.');
+        return;
+      }
     }
 
     const noteEl = document.getElementById('overtime-attendance-note');
@@ -724,16 +788,19 @@ if (otCaptureBtn) {
       formData.append('longitude', overtimePosition.longitude);
       if (taskReason) formData.append('task_reason', taskReason);
       if (note) formData.append('note', note);
-      if (overtimeMode === 'clock-out' && otWorkFileEl && otWorkFileEl.files && otWorkFileEl.files[0]) {
-        formData.append('work_attachment', otWorkFileEl.files[0]);
+      if (overtimeMode === 'clock-out' && otPreparedFile) {
+        formData.append('work_attachment', otPreparedFile, otPreparedFile.name);
       }
 
       const endpoint = overtimeMode === 'clock-in' ? '/attendance/overtime/clock-in' : '/attendance/overtime/clock-out';
-      const result = await apiPostForm(endpoint, formData);
+      const result = await apiPostFormProgress(endpoint, formData, {
+        onProgress: (p) => { otCaptureBtn.textContent = p < 100 ? `Mengirim... ${p}%` : 'Memproses...'; }
+      });
 
       showAlert(result.message, 'success');
       if (noteEl) noteEl.value = '';
       if (otWorkFileEl) otWorkFileEl.value = '';
+      otPreparedFile = null;
       if (otFileInfoEl) otFileInfoEl.classList.add('hidden');
       if (overtimeCamera) overtimeCamera.stop();
       if (overtimeWatchId) clearWatch(overtimeWatchId);
@@ -752,6 +819,10 @@ if (otCaptureBtn) {
       await loadTodayOvertimeStatus();
     } catch (err) {
       showAlert(err.message);
+      // Kembalikan label tombol agar jelas bisa dicoba lagi (sebelumnya tetap "Mengirim...")
+      otCaptureBtn.textContent = overtimeMode === 'clock-out'
+        ? 'Konfirmasi Absen Pulang Lembur'
+        : 'Konfirmasi Absen Masuk Lembur';
     } finally {
       otCaptureBtn.disabled = false;
     }

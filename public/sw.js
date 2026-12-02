@@ -2,7 +2,7 @@
 // Service Worker untuk PWA SedayaClick
 // Strategi: cache "app shell" statis, sedangkan panggilan ke /api/* SELALU network langsung.
 
-const CACHE_NAME = 'sedayaclick-shell-v7';
+const CACHE_NAME = 'sedayaclick-shell-v8';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -33,6 +33,11 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  // POST/PUT/PATCH/DELETE (termasuk unggahan foto & berkas) tidak dilewatkan service worker:
+  // meneruskan body unggahan lewat SW bisa macet di Chrome Android -> server menunggu -> 408.
+  // Browser mengirimnya langsung; pesan "koneksi terputus" ditangani di js/api.js.
+  if (event.request.method !== 'GET') return;
+
   const url = new URL(event.request.url);
 
   // Data dinamis (API) dan file upload: selalu network langsung, tidak pernah disajikan dari cache.

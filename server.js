@@ -8,6 +8,10 @@ process.on('uncaughtException', (err) => {
   console.error('[PROCESS] Uncaught Exception:', err);
 });
 
+// IPv6 dari VPS tidak tembus ke api.telegram.org & fcm.googleapis.com (IPv4 normal),
+// jadi utamakan alamat IPv4 agar bot Telegram & Web Push tidak "fetch failed".
+require('dns').setDefaultResultOrder('ipv4first');
+
 require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
@@ -129,7 +133,16 @@ app.use((err, req, res, next) => {
     });
   }
 
-  if (err.message && err.message.includes('Format file harus')) {
+  // Unggahan terputus di tengah jalan (sinyal putus / halaman ditutup / bot pemindai)
+  if (err.message === 'Unexpected end of form' || err.message === 'Request aborted' || err.code === 'ECONNABORTED') {
+    console.warn(`[Upload] Terputus: ${req.method} ${req.originalUrl}`);
+    return res.status(400).json({
+      success: false,
+      message: 'Unggahan terputus sebelum selesai. Pastikan sinyal stabil lalu coba lagi.'
+    });
+  }
+
+  if (err.message && err.message.startsWith('Format ')) { // pesan fileFilter Multer (uploadConfig.js)
     return res.status(400).json({ success: false, message: err.message });
   }
 

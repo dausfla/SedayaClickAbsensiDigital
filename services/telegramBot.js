@@ -4,6 +4,10 @@
  * Native Node.js long-polling implementation (Zero external npm packages)
  */
 
+// IPv6 dari VPS tidak tembus ke api.telegram.org & fcm.googleapis.com (IPv4 normal),
+// jadi utamakan alamat IPv4 agar bot Telegram & Web Push tidak "fetch failed".
+require('dns').setDefaultResultOrder('ipv4first');
+
 require('dotenv').config();
 const os = require('os');
 const fs = require('fs');
