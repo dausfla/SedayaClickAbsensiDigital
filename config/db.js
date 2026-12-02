@@ -17,6 +17,11 @@ const poolConfig = {
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
+  // Koneksi menganggur > 60 dtk ditutup sendiri (sisakan maks 2), agar tidak
+  // diputus MySQL karena wait_timeout lalu memunculkan "disconnected ... inactivity".
+  // Catatan mysql2: pembersihan ini hanya aktif bila maxIdle < connectionLimit.
+  maxIdle: 2,
+  idleTimeout: 60000,
   enableKeepAlive: true,
   keepAliveInitialDelay: 10000,
   dateStrings: true // agar DATE/DATETIME dikembalikan sebagai string, bukan objek Date UTC

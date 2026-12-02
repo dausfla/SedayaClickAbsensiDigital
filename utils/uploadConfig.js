@@ -66,7 +66,7 @@ const uploadAttendancePhoto = multer({
 const uploadOvertimeClockOut = multer({
   storage: makeStorage('attendance'),
   fileFilter: overtimeClockOutFilter,
-  limits: { fileSize: 15 * 1024 * 1024 } // 15MB
+  limits: { fileSize: 10 * 1024 * 1024 } // 10MB (sama dgn pesan error & cek di HP)
 });
 
 const uploadSubmissionAttachment = multer({
