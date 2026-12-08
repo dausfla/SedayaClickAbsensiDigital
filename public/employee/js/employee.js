@@ -489,6 +489,11 @@ if (formSub) {
         formData.append('attachment', fileInput.files[0]);
       }
 
+      if (typeVal === 'cuti' && leaveState.previewBlocked) {
+        showAlert(leaveState.previewBlocked);
+        return;
+      }
+
       const result = await apiPostForm('/submissions', formData);
       showAlert(result.message, 'success');
       e.target.reset();
@@ -496,12 +501,217 @@ if (formSub) {
       await loadSubmissions();
     } catch (err) {
       showAlert(err.message);
+      if (/belum berhak/i.test(err.message || '')) loadLeave();
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Kirim Pengajuan';
     }
   });
 }
+
+/* ---------------------------------------------------------
+   Jatah Cuti Tahunan (sisa jatah, riwayat, pratinjau)
+--------------------------------------------------------- */
+const leaveState = { data: null, previewBlocked: null, previewSeq: 0 };
+const CUTI_OPTION_TEXT = 'Cuti Tahunan (Wajib H-3 Hari)';
+
+function jakartaToday() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+}
+
+function fmtLeaveDate(d) {
+  if (!d) return '-';
+  return new Date(`${String(d).slice(0, 10)}T00:00:00Z`).toLocaleDateString('id-ID', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
+  });
+}
+
+function leaveRulesActive() {
+  return leaveState.data && jakartaToday() >= leaveState.data.leave_start_date;
+}
+
+function updateCutiOption() {
+  if (!subTypeSelect || !leaveState.data) return;
+  const opt = subTypeSelect.querySelector('option[value="cuti"]');
+  const note = document.getElementById('leave-not-eligible-note');
+  const blocked = leaveRulesActive() && !leaveState.data.summary.is_eligible;
+  if (opt) {
+    opt.disabled = blocked;
+    opt.textContent = blocked ? 'Cuti Tahunan (Belum berhak – gunakan Izin)' : CUTI_OPTION_TEXT;
+  }
+  if (note) note.classList.toggle('hidden', !blocked);
+  if (blocked && subTypeSelect.value === 'cuti') {
+    subTypeSelect.value = 'izin';
+    handleSubTypeChange(false);
+  }
+}
+
+function renderLeave() {
+  const { summary: s, leave_start_date } = leaveState.data;
+  const notStarted = jakartaToday() < leave_start_date;
+  const card = document.getElementById('leave-card');
+  const mini = document.getElementById('leave-mini-card');
+  const badge = document.getElementById('leave-card-badge');
+  const body = document.getElementById('leave-card-body');
+  const history = document.getElementById('leave-history');
+
+  card.classList.remove('hidden');
+  mini.classList.remove('hidden');
+  document.getElementById('leave-card-title').textContent = `Jatah Cuti Tahunan ${s.year}`;
+  document.getElementById('leave-mini-title').textContent = `Sisa Cuti Tahunan ${s.year}`;
+  document.getElementById('leave-card-subtitle').textContent = notStarted
+    ? `Pencatatan jatah cuti berlaku mulai ${fmtLeaveDate(leave_start_date)}. Sisa jatah hangus di akhir tahun.`
+    : 'Sisa jatah hangus di akhir tahun. Hari dihitung Senin–Jumat (di luar tanggal merah & hari libur roster).';
+
+  if (!s.is_eligible) {
+    badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 bg-slate-100 text-slate-600 border-slate-200';
+    badge.textContent = 'Belum Berhak';
+    body.innerHTML = `<p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3 leading-relaxed">
+      Anda belum terdaftar berhak cuti tahunan ${s.year}. Untuk keperluan tidak masuk kerja, silakan gunakan pengajuan <strong>Izin Khusus</strong>.
+      Hubungi HRD bila menurut Anda sudah berhak.</p>`;
+    document.getElementById('leave-mini-value').textContent = 'Belum berhak cuti tahunan';
+    history.classList.add('hidden');
+    return;
+  }
+
+  const minus = s.remaining_days < 0;
+  badge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${minus ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`;
+  badge.textContent = minus ? 'Melebihi Jatah' : 'Berhak Cuti';
+  document.getElementById('leave-mini-value').textContent = minus
+    ? `Minus ${Math.abs(s.remaining_days)} hari (jatah ${s.quota_days} hari)`
+    : `${s.remaining_days} dari ${s.quota_days + s.adjustment_days} hari${s.pending_days ? ` • ${s.pending_days} hari menunggu` : ''}`;
+
+  const stat = (label, value, cls = 'text-slate-800') => `
+    <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5 min-w-0">
+      <p class="text-[10px] text-slate-500 font-semibold uppercase tracking-wide truncate">${label}</p>
+      <p class="text-sm font-bold ${cls}">${value}</p>
+    </div>`;
+  body.innerHTML = `
+    <div class="flex items-end gap-2 mb-3">
+      <span class="text-4xl font-extrabold leading-none ${minus ? 'text-rose-600' : 'text-brand-600'}">${s.remaining_days}</span>
+      <span class="text-xs text-slate-500 font-medium pb-1">hari tersisa</span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      ${stat('Jatah', `${s.quota_days} hari`)}
+      ${stat('Terpakai', `${s.used_days} hari`)}
+      ${stat('Menunggu', `${s.pending_days} hari`, s.pending_days ? 'text-amber-600' : 'text-slate-800')}
+      ${stat('Cuti Bersama', `${s.cuti_bersama_days} hari`)}
+      ${s.adjustment_days ? stat('Penyesuaian', `${s.adjustment_days > 0 ? '+' : ''}${s.adjustment_days} hari`) : ''}
+    </div>`;
+
+  const STATUS = {
+    approved: ['Disetujui', 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+    rejected: ['Ditolak', 'bg-rose-50 text-rose-700 border-rose-200'],
+    under_review: ['Ditinjau', 'bg-blue-50 text-blue-800 border-blue-200'],
+    pending: ['Menunggu', 'bg-amber-50 text-amber-700 border-amber-200']
+  };
+  const items = [
+    ...s.submissions.map((x) => ({
+      sort: x.start_date,
+      html: `<div class="flex items-start justify-between gap-2 border border-slate-100 rounded-xl p-2.5 bg-slate-50/50">
+        <div class="min-w-0">
+          <p class="font-bold text-slate-800">${fmtLeaveDate(x.start_date)}${x.end_date !== x.start_date ? ` – ${fmtLeaveDate(x.end_date)}` : ''}</p>
+          <p class="text-[11px] text-slate-500">Cuti • ${x.days} hari kerja${x.status === 'rejected' ? ' (tidak memotong jatah)' : ''}</p>
+        </div>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${(STATUS[x.status] || ['', 'bg-slate-100 text-slate-600'])[1]}">${(STATUS[x.status] || [escapeHtml(x.status)])[0]}</span>
+      </div>`
+    })),
+    ...s.cuti_bersama.map((c) => ({
+      sort: c.date,
+      html: `<div class="flex items-start justify-between gap-2 border border-slate-100 rounded-xl p-2.5 bg-slate-50/50">
+        <div class="min-w-0">
+          <p class="font-bold text-slate-800">${fmtLeaveDate(c.date)}</p>
+          <p class="text-[11px] text-slate-500">Cuti Bersama • ${escapeHtml(c.name)} • 1 hari</p>
+        </div>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 bg-indigo-50 text-indigo-700 border-indigo-200">Cuti Bersama</span>
+      </div>`
+    })),
+    ...s.adjustments.map((a) => ({
+      sort: String(a.created_at).slice(0, 10),
+      html: `<div class="flex items-start justify-between gap-2 border border-slate-100 rounded-xl p-2.5 bg-slate-50/50">
+        <div class="min-w-0">
+          <p class="font-bold text-slate-800">Penyesuaian HRD</p>
+          <p class="text-[11px] text-slate-500 break-words">${escapeHtml(a.reason)}</p>
+        </div>
+        <span class="text-[11px] font-bold shrink-0 ${a.days < 0 ? 'text-rose-600' : 'text-emerald-600'}">${a.days > 0 ? '+' : ''}${a.days} hari</span>
+      </div>`
+    }))
+  ].sort((a, b) => b.sort.localeCompare(a.sort));
+
+  history.classList.remove('hidden');
+  document.getElementById('leave-history-list').innerHTML = items.length
+    ? items.map((i) => i.html).join('')
+    : '<p class="text-slate-400 text-center py-2">Belum ada cuti pada tahun ini.</p>';
+}
+
+async function loadLeave() {
+  try {
+    const data = await apiGet('/leave/me');
+    leaveState.data = data;
+    renderLeave();
+    updateCutiOption();
+  } catch (err) {
+    console.warn('Gagal memuat jatah cuti:', err.message);
+  }
+}
+
+async function updateLeavePreview() {
+  const box = document.getElementById('leave-preview');
+  if (!box || !subTypeSelect) return;
+  const start = document.getElementById('sub-start').value;
+  const end = document.getElementById('sub-end').value || start;
+  leaveState.previewBlocked = null;
+  if (subTypeSelect.value !== 'cuti' || !start || !end || end < start) {
+    box.classList.add('hidden');
+    return;
+  }
+  const seq = ++leaveState.previewSeq;
+  try {
+    const { info } = await apiGet('/leave/preview', { start_date: start, end_date: end });
+    if (seq !== leaveState.previewSeq) return;
+    if (!info.applicable) {
+      box.classList.add('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+    if (!info.is_eligible) {
+      leaveState.previewBlocked = 'Anda belum berhak mengambil cuti tahunan. Silakan gunakan pengajuan Izin.';
+      box.className = 'p-3 rounded-xl border text-[11.5px] leading-relaxed bg-rose-50 border-rose-200 text-rose-900';
+      box.innerHTML = `<p><strong>Anda belum berhak cuti tahunan</strong> untuk tanggal tersebut. Silakan gunakan pengajuan Izin Khusus.</p>
+        <button type="button" id="btn-switch-to-izin" class="mt-2 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-700 hover:bg-rose-100 cursor-pointer">Ganti ke Izin Khusus</button>`;
+      document.getElementById('btn-switch-to-izin').addEventListener('click', () => {
+        subTypeSelect.value = 'izin';
+        handleSubTypeChange(false);
+        updateLeavePreview();
+      });
+      return;
+    }
+    if (info.days === 0) {
+      leaveState.previewBlocked = 'Tanggal yang dipilih tidak mengandung hari kerja, tidak perlu mengajukan cuti.';
+      box.className = 'p-3 rounded-xl border text-[11.5px] leading-relaxed bg-amber-50 border-amber-200 text-amber-900';
+      box.innerHTML = 'Tanggal yang dipilih jatuh pada akhir pekan / hari libur, sehingga tidak memotong jatah dan <strong>tidak perlu mengajukan cuti</strong>.';
+      return;
+    }
+    const exceeds = info.exceeds;
+    box.className = `p-3 rounded-xl border text-[11.5px] leading-relaxed ${exceeds ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-brand-50 border-brand-100 text-slate-700'}`;
+    box.innerHTML = info.years.map((y) => `
+      <p>Memotong jatah <strong>${y.days} hari kerja</strong>${info.years.length > 1 ? ` (tahun ${y.year})` : ''}.
+      Sisa jatah ${y.year} setelah disetujui: <strong class="${y.remaining_after < 0 ? 'text-rose-600' : ''}">${y.remaining_after} hari</strong>.</p>`).join('')
+      + (exceeds ? '<p class="mt-1 font-semibold">Pengajuan ini melebihi sisa jatah Anda. Tetap dapat diajukan, keputusan ada pada atasan.</p>' : '');
+  } catch (err) {
+    if (seq === leaveState.previewSeq) box.classList.add('hidden');
+  }
+}
+
+['sub-start', 'sub-end', 'sub-type'].forEach((id) => {
+  document.getElementById(id)?.addEventListener('change', updateLeavePreview);
+});
+formSub?.addEventListener('reset', () => setTimeout(updateLeavePreview, 0));
+
+document.getElementById('leave-mini-card')?.addEventListener('click', () => {
+  document.querySelector('.nav-btn[data-nav="pengajuan"]')?.click();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 
 /* ---------------------------------------------------------
    Overtime Attendance (Clock In & Clock Out Lembur)
@@ -841,6 +1051,7 @@ async function loadSubmissions(silent = false) {
     const newHash = JSON.stringify(filteredSubs);
     if (silent && lastEmpSubHash === newHash) return;
     lastEmpSubHash = newHash;
+    loadLeave(); // status pengajuan berubah -> perbarui sisa jatah cuti
 
     if (!filteredSubs || filteredSubs.length === 0) {
       container.innerHTML = '<p class="text-slate-400 text-center py-4 text-xs">Belum ada riwayat izin / cuti / sakit.</p>';

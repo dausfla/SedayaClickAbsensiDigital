@@ -2,7 +2,7 @@
 // Service Worker untuk PWA SedayaClick
 // Strategi: cache "app shell" statis, sedangkan panggilan ke /api/* SELALU network langsung.
 
-const CACHE_NAME = 'sedayaclick-shell-v9';
+const CACHE_NAME = 'sedayaclick-shell-v10';
 const APP_SHELL = [
   '/',
   '/index.html',

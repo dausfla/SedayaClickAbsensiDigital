@@ -28,6 +28,7 @@ const authRoutes = require('./routes/auth');
 const attendanceRoutes = require('./routes/attendance');
 const submissionRoutes = require('./routes/submissions');
 const adminRoutes = require('./routes/admin');
+const leaveRoutes = require('./routes/leave');
 const superadminRoutes = require('./routes/superadmin');
 const reportRoutes = require('./routes/reports');
 const secureUploadsRoutes = require('./routes/secureUploads');
@@ -109,6 +110,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/superadmin', superadminRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/leave', leaveRoutes);
 
 app.get('/api/health', (req, res) => res.json({ success: true, message: 'SedayaClick API aktif.' }));
 
@@ -276,6 +278,49 @@ async function runMigrations() {
         KEY idx_user_id (user_id)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `).catch(() => {});
+
+    // Modul Jatah Cuti Tahunan
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS leave_entitlements (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        year SMALLINT NOT NULL,
+        is_eligible TINYINT(1) NOT NULL DEFAULT 0,
+        quota_days SMALLINT NOT NULL DEFAULT 12,
+        note VARCHAR(255) NULL,
+        updated_by INT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY unique_user_year (user_id, year)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS leave_adjustments (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        year SMALLINT NOT NULL,
+        days SMALLINT NOT NULL,
+        reason VARCHAR(255) NOT NULL,
+        created_by INT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_user_year (user_id, year)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS leave_holidays (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        holiday_date DATE NOT NULL,
+        type ENUM('libur','cuti_bersama') NOT NULL DEFAULT 'libur',
+        name VARCHAR(150) NOT NULL,
+        created_by INT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY unique_holiday_date (holiday_date)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+    const [joinCol] = await pool.query("SHOW COLUMNS FROM users LIKE 'join_date'");
+    if (joinCol.length === 0) {
+      await pool.query('ALTER TABLE users ADD COLUMN join_date DATE NULL');
+    }
 
     console.log('[MIGRATION] Database schema updated for Overtime module, Under Review status, & Shift Roster.');
   } catch (err) {

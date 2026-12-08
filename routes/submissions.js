@@ -6,6 +6,7 @@ const express = require('express');
 const pool = require('../config/db');
 const { requireAuth, requireRole, requireActiveAccount } = require('../middleware/auth');
 const { uploadSubmissionAttachment } = require('../utils/uploadConfig');
+const { leaveInfoForRange } = require('../utils/leaveCalc');
 
 const router = express.Router();
 
@@ -54,6 +55,25 @@ router.post(
           return res.status(400).json({
             success: false,
             message: 'Pengajuan cuti dan izin operasional wajib diajukan minimal H-3 sebelum tanggal pelaksanaan.'
+          });
+        }
+      }
+
+      // Jatah cuti tahunan: hanya karyawan yang berhak yang boleh mengajukan cuti (mulai LEAVE_START_DATE).
+      // Karyawan yang belum berhak diarahkan memakai pengajuan Izin.
+      if (type === 'cuti') {
+        const info = await leaveInfoForRange(userId, effectiveStartDate, effectiveEndDate);
+        if (info.applicable && !info.is_eligible) {
+          return res.status(400).json({
+            success: false,
+            code: 'LEAVE_NOT_ELIGIBLE',
+            message: 'Anda belum berhak mengambil cuti tahunan. Silakan gunakan pengajuan Izin.'
+          });
+        }
+        if (info.applicable && info.days === 0) {
+          return res.status(400).json({
+            success: false,
+            message: 'Tanggal yang dipilih tidak mengandung hari kerja (akhir pekan / libur), tidak perlu mengajukan cuti.'
           });
         }
       }

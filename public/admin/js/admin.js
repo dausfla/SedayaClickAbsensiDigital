@@ -632,6 +632,7 @@ function renderPendingTable() {
       </td>
       <td class="px-4 py-3.5 text-slate-600 dark:text-slate-300 max-w-xs" title="${escapeHtml(item.reason)}">
         <div class="font-medium text-slate-800 dark:text-slate-200 leading-snug">${escapeHtml(item.reason || '-')}</div>
+        ${window.renderLeaveInfo ? window.renderLeaveInfo(item.leave_info) : ''}
         ${item.type === 'cuti' && (item.handover_plan || item.handover_to_name) ? `
           <div class="mt-1.5 p-2 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-900/40 text-[11px] space-y-0.5 text-slate-700 dark:text-slate-300">
             <div class="font-bold text-indigo-900 dark:text-indigo-300 flex items-center gap-1.5">
@@ -725,7 +726,8 @@ function renderPendingCards() {
         <p class="leading-relaxed">${escapeHtml(item.reason || '-')}</p>
       </div>
 
-      ${item.type === 'cuti' && (item.handover_plan || item.handover_to_name) ? `
+      ${window.renderLeaveInfo ? window.renderLeaveInfo(item.leave_info) : ''}
+        ${item.type === 'cuti' && (item.handover_plan || item.handover_to_name) ? `
         <div class="p-2.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-900/40 text-[11px] space-y-1 text-slate-700 dark:text-slate-300">
           <div class="font-bold text-indigo-900 dark:text-indigo-300 flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>

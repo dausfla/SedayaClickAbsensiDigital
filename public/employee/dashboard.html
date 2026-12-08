@@ -269,6 +269,18 @@
           </div>
         </div>
 
+        <!-- Kartu ringkas Jatah Cuti -->
+        <button type="button" id="leave-mini-card" class="hidden w-full text-left bg-white rounded-2xl border border-slate-100 p-4 shadow-sm flex items-center gap-3 active:scale-[0.99] transition cursor-pointer">
+          <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p id="leave-mini-title" class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Sisa Cuti Tahunan</p>
+            <p id="leave-mini-value" class="text-sm sm:text-base font-bold text-slate-800 break-words">-</p>
+          </div>
+          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
       </section>
 
       <!-- ================= TAB 2: PENGAJUAN ================= -->
@@ -280,6 +292,25 @@
           </div>
         </div>
 
+        <!-- Jatah Cuti Tahunan -->
+        <div id="leave-card" class="hidden bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 id="leave-card-title" class="font-bold text-slate-800 text-sm sm:text-base uppercase tracking-wider">Jatah Cuti Tahunan</h2>
+              <p id="leave-card-subtitle" class="text-[11px] text-slate-500 mt-0.5 break-words"></p>
+            </div>
+            <span id="leave-card-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0"></span>
+          </div>
+          <div id="leave-card-body"></div>
+          <details id="leave-history" class="group border-t border-slate-100 pt-3">
+            <summary class="text-xs font-bold text-brand-600 cursor-pointer list-none flex items-center gap-1.5 select-none">
+              <svg class="w-3.5 h-3.5 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              <span>Riwayat Cuti Tahun Ini</span>
+            </summary>
+            <div id="leave-history-list" class="mt-3 space-y-2 text-xs"></div>
+          </details>
+        </div>
+
         <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm">
           <form id="form-submission" class="space-y-4">
             <div>
@@ -289,6 +320,12 @@
                 <option value="cuti">Cuti Tahunan (Wajib H-3 Hari)</option>
                 <option value="sakit">Izin Sakit (Dapat Menyusul + Surat Dokter)</option>
               </select>
+
+              <!-- Info hak cuti: muncul bila belum berhak (diarahkan ke Izin) -->
+              <div id="leave-not-eligible-note" class="hidden mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-[11.5px] leading-relaxed">
+                <span class="font-bold text-slate-800">Cuti Tahunan belum tersedia untuk Anda.</span>
+                Anda belum terdaftar berhak cuti tahunan. Untuk keperluan tidak masuk kerja, silakan gunakan <strong>Izin Khusus</strong>.
+              </div>
 
               <!-- Dynamic Inline Notice H-3 Rule -->
               <div id="notice-h3-banner" class="mt-2.5 p-3 rounded-xl bg-amber-50/90 border border-amber-200/90 text-amber-900 text-xs flex items-start gap-2.5 shadow-xs">
@@ -318,6 +355,9 @@
                 <input required type="date" id="sub-end" class="w-full min-w-0 box-border appearance-none rounded-xl border border-slate-200 px-3 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50" />
               </div>
             </div>
+
+            <!-- Pratinjau pemakaian jatah cuti -->
+            <div id="leave-preview" class="hidden p-3 rounded-xl border text-[11.5px] leading-relaxed"></div>
 
             <div>
               <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Alasan / Keterangan Detail</label>

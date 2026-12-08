@@ -1,6 +1,7 @@
 // public/superadmin/js/superadmin.js
 import { apiGet, apiPost, apiPut, apiPatch, apiDelete, apiDownload, escapeHtml } from '../../js/api.js';
 import { subscribeToPushNotifications, showModernToast } from '../../js/push-client.js';
+import { loadLeavePanel } from './leave.js';
 
 const alertBox = document.getElementById('alert-box');
 const alertMsg = document.getElementById('alert-msg');
@@ -64,7 +65,8 @@ const navPanels = {
   master: 'panel-master',
   reports: 'panel-reports',
   broadcast: 'panel-broadcast',
-  roster: 'panel-roster'
+  roster: 'panel-roster',
+  cuti: 'panel-cuti'
 };
 
 let currentNav = 'dashboard';
@@ -173,7 +175,7 @@ navButtons.forEach((btn) => {
     document.querySelectorAll(`.nav-btn:not([data-nav="${btn.dataset.nav}"])`).forEach((b) => b.classList.remove('active'));
 
     // Highlight bottom bar "Lainnya" button if active panel is inside the sheet
-    const isOtherMenu = ['overtime', 'master', 'reports', 'broadcast', 'roster'].includes(btn.dataset.nav);
+    const isOtherMenu = ['overtime', 'master', 'reports', 'broadcast', 'roster', 'cuti'].includes(btn.dataset.nav);
     if (btnBottomMore) {
       btnBottomMore.classList.toggle('active', isOtherMenu);
     }
@@ -200,6 +202,7 @@ navButtons.forEach((btn) => {
     if (btn.dataset.nav === 'reports') loadReport();
     if (btn.dataset.nav === 'broadcast') loadBroadcastPanel();
     if (btn.dataset.nav === 'roster') loadSARosterMatrix();
+    if (btn.dataset.nav === 'cuti') loadLeavePanel();
   });
 });
 
@@ -1245,6 +1248,7 @@ async function loadSubmissionsPending(silent = false) {
           <p class="leading-relaxed text-slate-600 dark:text-slate-400">${escapeHtml(s.reason || '-')}</p>
         </div>
 
+        ${window.renderLeaveInfo ? window.renderLeaveInfo(s.leave_info) : ''}
         ${s.type === 'cuti' && (s.handover_plan || s.handover_to_name) ? `
           <div class="bg-blue-50/80 dark:bg-blue-950/30 p-3 rounded-xl border border-blue-200/80 dark:border-blue-900/50 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
             <p class="font-bold text-blue-900 dark:text-blue-300 flex items-center gap-1.5">
@@ -1354,6 +1358,7 @@ async function loadSubmissionsHistory(silent = false) {
           <p class="leading-relaxed text-slate-600 dark:text-slate-400">${escapeHtml(s.reason || '-')}</p>
         </div>
 
+        ${window.renderLeaveInfo ? window.renderLeaveInfo(s.leave_info) : ''}
         ${s.type === 'cuti' && (s.handover_plan || s.handover_to_name) ? `
           <div class="bg-blue-50/80 dark:bg-blue-950/30 p-3 rounded-xl border border-blue-200/80 dark:border-blue-900/50 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
             <p class="font-bold text-blue-900 dark:text-blue-300 flex items-center gap-1.5">

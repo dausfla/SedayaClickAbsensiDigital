@@ -63,6 +63,11 @@
       border: 1px solid rgba(99, 102, 241, 0.3);
     }
 
+    .cuti-tab { color: #64748b; }
+    .cuti-tab.active { background: #ffffff; color: #4338CA; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+    .dark .cuti-tab { color: #94a3b8; }
+    .dark .cuti-tab.active { background: #1e293b; color: #a5b4fc; }
+
     .subtab.active {
       color: #4338CA;
       border-color: #4338CA;
@@ -384,6 +389,11 @@
         title="Jadwal & Roster Shift Bulanan">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
         <span class="sidebar-label truncate">Jadwal Roster</span>
+      </button>
+      <button data-nav="cuti" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all"
+        title="Jatah Cuti Tahunan Karyawan">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2zm4-6l2 2 4-4"/></svg>
+        <span class="sidebar-label truncate">Jatah Cuti</span>
       </button>
       <button data-nav="broadcast" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all"
         title="Broadcast Notifikasi Push">
@@ -1023,6 +1033,205 @@
         </div>
       </section>
 
+      <!-- Panel: Jatah Cuti Tahunan -->
+      <section id="panel-cuti" class="hidden space-y-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h1 class="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2zm4-6l2 2 4-4"/></svg>
+                </span>
+                <span>Jatah Cuti Tahunan</span>
+              </h1>
+              <p id="cuti-info-text" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Atur karyawan yang berhak cuti, jatah per tahun, saldo awal, dan kalender libur. Persetujuan cuti tetap melalui modul Pengajuan.</p>
+            </div>
+            <div class="flex flex-wrap items-end gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-year">Tahun</label>
+                <select id="cuti-year" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20 font-bold"></select>
+              </div>
+              <button id="cuti-btn-export" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Ekspor Excel</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl overflow-x-auto" role="tablist">
+            <button type="button" data-cuti-tab="jatah" class="cuti-tab flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold cursor-pointer">Jatah Karyawan</button>
+            <button type="button" data-cuti-tab="penyesuaian" class="cuti-tab flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold cursor-pointer">Penyesuaian &amp; Saldo Awal</button>
+            <button type="button" data-cuti-tab="libur" class="cuti-tab flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold cursor-pointer">Kalender Libur</button>
+          </div>
+        </div>
+
+        <!-- Tab: Jatah Karyawan -->
+        <div id="cuti-tab-jatah" class="cuti-tab-panel space-y-4">
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-filter-division">Divisi</label>
+                <select id="cuti-filter-division" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20"><option value="">Semua Divisi</option></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-filter-eligibility">Status Hak Cuti</label>
+                <select id="cuti-filter-eligibility" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20">
+                  <option value="all">Semua</option>
+                  <option value="eligible">Berhak Cuti</option>
+                  <option value="not_eligible">Belum Berhak</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-filter-name">Cari Karyawan</label>
+                <input id="cuti-filter-name" type="search" placeholder="Ketik nama karyawan..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20">
+              </div>
+            </div>
+            <div id="cuti-bulk-bar" class="hidden flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-brand-50 dark:bg-brand-950/40 border border-brand-100 dark:border-brand-900">
+              <span id="cuti-bulk-count" class="text-xs font-bold text-brand-700 dark:text-brand-300 mr-auto"></span>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">Jatah
+                <input id="cuti-bulk-quota" type="number" min="0" max="365" value="12" class="w-16 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-white">
+                hari</label>
+              <button id="cuti-bulk-eligible" type="button" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50">Jadikan Berhak</button>
+              <button id="cuti-bulk-not-eligible" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50">Jadikan Belum Berhak</button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-800 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm">
+            <div class="overflow-x-auto custom-scrollbar">
+              <table class="w-full text-xs min-w-[760px]">
+                <thead class="bg-slate-50 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px]">
+                  <tr>
+                    <th class="p-3 w-8"><input id="cuti-check-all" type="checkbox" class="w-4 h-4 accent-brand-600 cursor-pointer" aria-label="Pilih semua"></th>
+                    <th class="p-3 text-left">Karyawan</th>
+                    <th class="p-3 text-left">Status</th>
+                    <th class="p-3 text-center">Jatah</th>
+                    <th class="p-3 text-center">Penyesuaian</th>
+                    <th class="p-3 text-center">Terpakai</th>
+                    <th class="p-3 text-center">Menunggu</th>
+                    <th class="p-3 text-center">Cuti Bersama</th>
+                    <th class="p-3 text-center">Sisa</th>
+                    <th class="p-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="cuti-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/70 text-slate-700 dark:text-slate-200">
+                  <tr><td colspan="10" class="p-6 text-center text-slate-400">Memuat...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 px-1">Pengaturan hak cuti otomatis berlanjut ke tahun berikutnya sampai diubah. Karyawan yang belum pernah diatur dianggap <strong>belum berhak</strong> (opsi Cuti di aplikasi karyawan dinonaktifkan dan diarahkan ke Izin).</p>
+        </div>
+
+        <!-- Tab: Penyesuaian & Saldo Awal -->
+        <div id="cuti-tab-penyesuaian" class="cuti-tab-panel hidden space-y-4">
+          <form id="cuti-form-adjustment" class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 shadow-sm space-y-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800 dark:text-white">Tambah Penyesuaian / Saldo Awal</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Gunakan angka minus untuk mengurangi sisa (mis. sudah cuti 3 hari sebelum sistem dipakai → <strong>-3</strong>), angka plus untuk menambah.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-adj-user">Karyawan</label>
+                <select id="cuti-adj-user" required class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-adj-days">Jumlah Hari (±)</label>
+                <input id="cuti-adj-days" type="number" required min="-365" max="365" step="1" placeholder="-3" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20">
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50 w-full">Simpan</button>
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-adj-reason">Keterangan</label>
+                <input id="cuti-adj-reason" type="text" required maxlength="255" placeholder="Saldo awal: cuti terpakai sebelum sistem" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20">
+              </div>
+            </div>
+          </form>
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 shadow-sm">
+            <h2 class="text-sm font-bold text-slate-800 dark:text-white mb-3">Daftar Penyesuaian <span id="cuti-adj-year-label"></span></h2>
+            <div id="cuti-adj-list" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Kalender Libur -->
+        <div id="cuti-tab-libur" class="cuti-tab-panel hidden space-y-4">
+          <form id="cuti-form-holiday" class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 shadow-sm space-y-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800 dark:text-white">Tambah Tanggal Merah / Cuti Bersama</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"><strong>Tanggal merah</strong> tidak dihitung sebagai hari cuti. <strong>Cuti bersama</strong> juga tidak dihitung, tetapi memotong jatah karyawan yang berhak cuti.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-hol-date">Tanggal</label>
+                <input id="cuti-hol-date" type="date" required class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-hol-type">Jenis</label>
+                <select id="cuti-hol-type" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20">
+                  <option value="libur">Tanggal Merah</option>
+                  <option value="cuti_bersama">Cuti Bersama</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-hol-name">Keterangan</label>
+                <input id="cuti-hol-name" type="text" required maxlength="150" placeholder="Tahun Baru Masehi" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20">
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50 w-full">Simpan</button>
+              </div>
+            </div>
+          </form>
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 shadow-sm">
+            <h2 class="text-sm font-bold text-slate-800 dark:text-white mb-3">Kalender Libur <span id="cuti-hol-year-label"></span></h2>
+            <div id="cuti-hol-list" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Modal: Kelola Cuti Karyawan -->
+      <div id="cuti-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-800 w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4" style="padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 id="cuti-modal-title" class="text-base font-bold text-slate-800 dark:text-white break-words">Kelola Cuti</h3>
+              <p id="cuti-modal-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+            </div>
+            <button type="button" id="cuti-modal-close" class="w-8 h-8 shrink-0 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center cursor-pointer" aria-label="Tutup">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <form id="cuti-modal-form" class="space-y-3">
+            <label class="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <span>
+                <span class="block text-xs font-bold text-slate-800 dark:text-white">Berhak Cuti Tahunan</span>
+                <span class="block text-[11px] text-slate-500 dark:text-slate-400">Bila nonaktif, karyawan diarahkan memakai Izin.</span>
+              </span>
+              <input id="cuti-modal-eligible" type="checkbox" class="w-5 h-5 accent-brand-600 shrink-0">
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-modal-quota">Jatah per Tahun (hari)</label>
+                <input id="cuti-modal-quota" type="number" min="0" max="365" required class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-modal-join">Tanggal Bergabung</label>
+                <input id="cuti-modal-join" type="date" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20">
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-modal-note">Catatan (opsional)</label>
+              <input id="cuti-modal-note" type="text" maxlength="255" placeholder="Mis. lulus masa percobaan 1 Jan 2027" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20">
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400" id="cuti-modal-hint"></p>
+            <button type="submit" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50 w-full py-2.5">Simpan Pengaturan</button>
+          </form>
+          <div class="border-t border-slate-100 dark:border-slate-700 pt-3">
+            <h4 class="text-xs font-bold text-slate-800 dark:text-white mb-2">Ringkasan &amp; Riwayat <span id="cuti-modal-year"></span></h4>
+            <div id="cuti-modal-history" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Panel: Broadcast & Push Notifikasi -->
       <section id="panel-broadcast" class="hidden space-y-6">
         <!-- Header Panel -->
@@ -1416,6 +1625,18 @@
         <div class="flex-1 min-w-0">
           <div class="font-bold text-slate-900 dark:text-white text-sm">Jadwal Roster</div>
           <div class="text-xs text-slate-500 dark:text-slate-400 truncate">Matriks roster shift, libur rolling & kelola jadwal</div>
+        </div>
+        <svg class="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      </button>
+
+      <!-- Jatah Cuti Tahunan -->
+      <button data-nav="cuti" class="sheet-item nav-btn w-full flex items-center gap-3.5 p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/60 border border-slate-100 dark:border-slate-800/80 transition-all text-left group cursor-pointer">
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-200/60 dark:border-emerald-800/60 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2zm4-6l2 2 4-4"/></svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="font-bold text-slate-900 dark:text-white text-sm">Jatah Cuti</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 truncate">Hak cuti karyawan, saldo, kalender libur & ekspor</div>
         </div>
         <svg class="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
       </button>
@@ -2074,6 +2295,7 @@
 
   <script type="module" src="/js/pwa-register.js"></script>
   <script type="module" src="/js/pull-to-refresh.js"></script>
+  <script src="/js/leaveInfo.js"></script>
   <script type="module" src="/superadmin/js/superadmin.js"></script>
 </body>
 

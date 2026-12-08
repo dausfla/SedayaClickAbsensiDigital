@@ -16,6 +16,7 @@ const {
   parseRosterXLSX
 } = require('../utils/rosterHelper');
 const { applySubmissionFilters, applyOvertimeFilters } = require('../utils/listFilters');
+const { attachLeaveInfo } = require('../utils/leaveCalc');
 
 const uploadExcel = multer({
   storage: multer.memoryStorage(),
@@ -72,6 +73,7 @@ router.get('/submissions/pending', ...scoped, async (req, res) => {
        ORDER BY s.created_at ASC`,
       params
     );
+    await attachLeaveInfo(rows);
     res.json({ success: true, submissions: rows });
   } catch (err) {
     if (err.status === 400) return res.status(400).json({ success: false, message: err.message });
