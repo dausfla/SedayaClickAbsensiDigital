@@ -59,7 +59,9 @@ router.get('/me', ...employeeOnly, async (req, res) => {
   try {
     const year = parseYear(req.query.year);
     const userId = req.session.user.id;
-    const summary = (await computeSummaries([userId], year)).get(userId);
+    // Catatan hak cuti bersifat internal HRD: jangan dikirim ke karyawan.
+    // eslint-disable-next-line no-unused-vars
+    const { entitlement_note, ...summary } = (await computeSummaries([userId], year)).get(userId);
     res.json({
       success: true,
       leave_start_date: LEAVE_START_DATE,
