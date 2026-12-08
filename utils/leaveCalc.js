@@ -4,9 +4,10 @@
 // Aturan (disepakati dengan HRD):
 // - Jatah default 12 hari per tahun, sisa hangus di akhir tahun (tidak dibawa ke tahun berikutnya).
 // - Mulai berlaku LEAVE_START_DATE (default 1 Januari 2027). Cuti sebelum tanggal itu tidak dihitung.
-// - Hari yang dihitung: Senin–Jumat, dikurangi tanggal merah & cuti bersama (tabel leave_holidays).
+// - Hari yang dihitung: Senin–Jumat.
 //   Karyawan roster: bila tanggal tsb ada di employee_schedules, pakai jadwalnya (hari libur roster tidak dihitung).
-// - Sisa = jatah + penyesuaian (±) − cuti disetujui − cuti bersama.
+// - Sisa = jatah + penyesuaian (±) − cuti disetujui.
+// (Fitur kalender libur / cuti bersama dihapus atas permintaan; tabel leave_holidays dibiarkan tapi tidak dipakai.)
 // - Hak cuti per tahun mewarisi pengaturan tahun terakhir sebelumnya; belum pernah diatur = belum berhak.
 
 const pool = require('../config/db');
@@ -67,14 +68,8 @@ function parseYear(raw) {
   return y;
 }
 
-/** Ambil data pendukung (libur & jadwal roster) untuk rentang tanggal tertentu. */
+/** Ambil jadwal roster untuk rentang tanggal tertentu. */
 async function loadCalendar(userIds, start, end, conn = pool) {
-  const [holidayRows] = await conn.query(
-    'SELECT id, holiday_date, type, name FROM leave_holidays WHERE holiday_date BETWEEN ? AND ? ORDER BY holiday_date',
-    [start, end]
-  );
-  const holidays = new Map(holidayRows.map((h) => [toDateStr(h.holiday_date), h]));
-
   const schedules = new Map(); // `${userId}|${date}` -> is_day_off
   if (userIds.length) {
     const [schedRows] = await conn.query(
@@ -84,7 +79,7 @@ async function loadCalendar(userIds, start, end, conn = pool) {
     );
     for (const r of schedRows) schedules.set(`${r.user_id}|${toDateStr(r.schedule_date)}`, Number(r.is_day_off) === 1);
   }
-  return { holidays, schedules };
+  return { schedules };
 }
 
 /** Apakah tanggal ini hari kerja bagi karyawan (tanpa memperhitungkan libur nasional). */
@@ -101,7 +96,7 @@ function isWorkdayFor(userId, dateStr, cal) {
 function countableDates(userId, start, end, cal) {
   const from = start < LEAVE_START_DATE ? LEAVE_START_DATE : start;
   if (from > end) return [];
-  return eachDate(from, end).filter((d) => !cal.holidays.has(d) && isWorkdayFor(userId, d, cal));
+  return eachDate(from, end).filter((d) => isWorkdayFor(userId, d, cal));
 }
 
 /** Hak cuti efektif per user untuk tahun tertentu (mewarisi tahun terakhir <= year). */
@@ -156,9 +151,6 @@ async function computeSummaries(userIds, year, conn = pool) {
     )
   ]);
 
-  const cutiBersama = [...cal.holidays.values()]
-    .filter((h) => h.type === 'cuti_bersama')
-    .map((h) => ({ date: toDateStr(h.holiday_date), name: h.name }));
 
   for (const uid of userIds) {
     const ent = ents.get(uid) || { is_eligible: false, quota_days: DEFAULT_QUOTA, note: null, source_year: null, inherited: false };
@@ -174,10 +166,8 @@ async function computeSummaries(userIds, year, conn = pool) {
       adjustment_days: 0,
       used_days: 0,
       pending_days: 0,
-      cuti_bersama_days: 0,
       remaining_days: 0,
       used_dates: [],
-      cuti_bersama: [],
       submissions: [],
       adjustments: []
     });
@@ -213,14 +203,8 @@ async function computeSummaries(userIds, year, conn = pool) {
   }
 
   for (const sum of out.values()) {
-    if (sum.is_eligible) {
-      // Cuti bersama memotong jatah hanya pada hari kerja karyawan tsb & bila tidak sudah tercatat sebagai cuti.
-      const used = new Set(sum.used_dates);
-      sum.cuti_bersama = cutiBersama.filter((cb) => isWorkdayFor(sum.user_id, cb.date, { schedules: cal.schedules }) && !used.has(cb.date));
-      sum.cuti_bersama_days = sum.cuti_bersama.length;
-    }
     sum.used_dates = [...new Set(sum.used_dates)].sort();
-    sum.remaining_days = sum.quota_days + sum.adjustment_days - sum.used_days - sum.cuti_bersama_days;
+    sum.remaining_days = sum.quota_days + sum.adjustment_days - sum.used_days;
   }
   return out;
 }

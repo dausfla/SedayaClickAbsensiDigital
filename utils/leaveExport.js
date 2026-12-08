@@ -17,10 +17,7 @@ async function generateLeaveXLSX(year, rows) {
   // Siapkan isi slot per karyawan terlebih dulu agar jumlah kolom bisa dihitung.
   const prepared = rows.map((r) => {
     const s = r.summary;
-    const items = [
-      ...s.used_dates.map((d) => ({ date: d, label: formatTanggalIndo(d) })),
-      ...s.cuti_bersama.map((cb) => ({ date: cb.date, label: `${formatTanggalIndo(cb.date)} (Cuti Bersama)` }))
-    ].sort((a, b) => a.date.localeCompare(b.date));
+    const items = s.used_dates.map((d) => ({ date: d, label: formatTanggalIndo(d) }));
     const capacity = Math.max(0, s.quota_days + s.adjustment_days);
     return { r, s, items, capacity };
   });
@@ -73,7 +70,7 @@ async function generateLeaveXLSX(year, rows) {
     row.getCell(1).value = idx + 1;
     row.getCell(2).value = p.r.full_name;
     row.getCell(3).value = p.r.join_date ? formatTanggalIndo(toDateStr(p.r.join_date)) : '';
-    row.getCell(4).value = p.s.used_days + p.s.cuti_bersama_days;
+    row.getCell(4).value = p.s.used_days;
 
     const capacityInMain = Math.min(p.capacity, mainSlots);
     const blanks = mainSlots - capacityInMain;

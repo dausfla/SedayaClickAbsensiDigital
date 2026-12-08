@@ -1,5 +1,5 @@
 // public/superadmin/js/leave.js
-// Modul "Jatah Cuti" Super Admin: hak cuti karyawan, penyesuaian/saldo awal, kalender libur, ekspor Excel.
+// Modul "Jatah Cuti" Super Admin: hak cuti karyawan, penyesuaian/saldo awal, ekspor Excel.
 
 import { apiGet, apiPost, apiPut, apiDelete, apiDownload, escapeHtml } from '../../js/api.js';
 import { showModernToast } from '../../js/push-client.js';
@@ -48,7 +48,7 @@ async function init() {
   state.year = first.default_year;
   yearSel.value = String(state.year);
   $('cuti-info-text').textContent =
-    `Berlaku mulai ${fmtDate(first.leave_start_date)}. Atur karyawan yang berhak cuti, jatah per tahun, saldo awal, dan kalender libur. Persetujuan cuti tetap melalui modul Pengajuan.`;
+    `Berlaku mulai ${fmtDate(first.leave_start_date)}. Atur karyawan yang berhak cuti, jatah per tahun, dan saldo awal. Persetujuan cuti tetap melalui modul Pengajuan.`;
 
   try {
     const { divisions } = await apiGet('/admin/divisions');
@@ -93,14 +93,9 @@ async function init() {
 
   $('cuti-btn-export').addEventListener('click', exportExcel);
   $('cuti-form-adjustment').addEventListener('submit', submitAdjustment);
-  $('cuti-form-holiday').addEventListener('submit', submitHoliday);
   $('cuti-adj-list').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-del-adj]');
     if (btn) deleteAdjustment(Number(btn.dataset.delAdj));
-  });
-  $('cuti-hol-list').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-del-hol]');
-    if (btn) deleteHoliday(Number(btn.dataset.delHol));
   });
 
   $('cuti-modal-close').addEventListener('click', closeModal);
@@ -115,7 +110,7 @@ export async function loadLeavePanel() {
     if (!state.initialized) await init();
     switchTab(state.tab);
   } catch (err) {
-    $('cuti-table-body').innerHTML = `<tr><td colspan="10" class="p-6 text-center text-rose-500">${escapeHtml(err.message)}</td></tr>`;
+    $('cuti-table-body').innerHTML = `<tr><td colspan="9" class="p-6 text-center text-rose-500">${escapeHtml(err.message)}</td></tr>`;
   }
 }
 
@@ -129,7 +124,6 @@ function switchTab(tab) {
 function refreshCurrentTab() {
   if (state.tab === 'jatah') loadEmployees();
   if (state.tab === 'penyesuaian') loadAdjustments();
-  if (state.tab === 'libur') loadHolidays();
 }
 
 /* ------------------------------------------------------------------ */
@@ -151,14 +145,14 @@ async function loadEmployees() {
     state.selected = new Set([...state.selected].filter((id) => visible.has(id)));
     renderEmployees();
   } catch (err) {
-    body.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-rose-500">${escapeHtml(err.message)}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-rose-500">${escapeHtml(err.message)}</td></tr>`;
   }
 }
 
 function renderEmployees() {
   const body = $('cuti-table-body');
   if (!state.employees.length) {
-    body.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-400">Tidak ada karyawan aktif yang cocok dengan filter.</td></tr>';
+    body.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-400">Tidak ada karyawan aktif yang cocok dengan filter.</td></tr>';
     updateBulkBar();
     return;
   }
@@ -184,7 +178,6 @@ function renderEmployees() {
         <td class="p-3 text-center">${num(e.adjustment_days ? signed(e.adjustment_days) : '0')}</td>
         <td class="p-3 text-center">${num(e.used_days)}</td>
         <td class="p-3 text-center">${num(e.pending_days, e.pending_days ? 'text-amber-600 font-bold' : '')}</td>
-        <td class="p-3 text-center">${num(e.cuti_bersama_days)}</td>
         <td class="p-3 text-center">${num(e.remaining_days, sisaCls)}</td>
         <td class="p-3 text-right">
           <button type="button" data-cuti-edit="${e.user_id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-[11px] cursor-pointer">Kelola</button>
@@ -257,14 +250,13 @@ function renderModalHistory(s) {
   const summary = s.is_eligible
     ? `<div class="grid grid-cols-3 gap-2 mb-2 text-center">
         <div class="p-2 rounded-xl bg-brand-50 dark:bg-brand-950/40"><p class="text-[10px] text-slate-500">Sisa</p><p class="text-base font-extrabold ${s.remaining_days < 0 ? 'text-rose-600' : 'text-brand-600 dark:text-brand-300'}">${s.remaining_days}</p></div>
-        <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/50"><p class="text-[10px] text-slate-500">Terpakai</p><p class="text-base font-extrabold text-slate-800 dark:text-white">${s.used_days + s.cuti_bersama_days}</p></div>
+        <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/50"><p class="text-[10px] text-slate-500">Terpakai</p><p class="text-base font-extrabold text-slate-800 dark:text-white">${s.used_days}</p></div>
         <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/50"><p class="text-[10px] text-slate-500">Menunggu</p><p class="text-base font-extrabold text-amber-600">${s.pending_days}</p></div>
       </div>`
     : '<p class="text-slate-500 dark:text-slate-400 mb-2">Karyawan ini belum berhak cuti pada tahun ini.</p>';
 
   const items = [
     ...s.submissions.map((x) => ({ k: x.start_date, html: row(`${fmtDate(x.start_date)}${x.end_date !== x.start_date ? ` – ${fmtDate(x.end_date)}` : ''}`, STATUS[x.status] || escapeHtml(x.status), `Cuti • ${x.days} hari kerja • ${escapeHtml(x.reason || '')}`) })),
-    ...s.cuti_bersama.map((c) => ({ k: c.date, html: row(fmtDate(c.date), 'Cuti Bersama', escapeHtml(c.name)) })),
     ...s.adjustments.map((a) => ({ k: String(a.created_at).slice(0, 10), html: row('Penyesuaian', `${signed(a.days)} hari`, escapeHtml(a.reason)) }))
   ].sort((a, b) => b.k.localeCompare(a.k));
 
@@ -363,70 +355,6 @@ async function deleteAdjustment(id) {
     const res = await apiDelete(`/leave/adjustments/${id}`);
     toast(res.message);
     loadAdjustments();
-  } catch (err) {
-    toast(err.message, 'error');
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* Tab: Kalender Libur                                                 */
-/* ------------------------------------------------------------------ */
-
-async function loadHolidays() {
-  $('cuti-hol-year-label').textContent = state.year;
-  const dateInput = $('cuti-hol-date');
-  dateInput.min = `${state.year}-01-01`;
-  dateInput.max = `${state.year}-12-31`;
-  const list = $('cuti-hol-list');
-  list.innerHTML = '<p class="text-slate-400">Memuat...</p>';
-  try {
-    const { holidays } = await apiGet('/leave/holidays', { year: state.year });
-    list.innerHTML = holidays.length ? holidays.map((h) => {
-      const weekday = new Date(`${String(h.holiday_date).slice(0, 10)}T00:00:00Z`).toLocaleDateString('id-ID', { weekday: 'long', timeZone: 'UTC' });
-      const badge = h.type === 'cuti_bersama'
-        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800">Cuti Bersama</span>'
-        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800">Tanggal Merah</span>';
-      return `
-      <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700">
-        <div class="min-w-0">
-          <p class="font-bold text-slate-800 dark:text-white">${weekday}, ${fmtDate(h.holiday_date)} ${badge}</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 break-words">${escapeHtml(h.name)}</p>
-        </div>
-        <button type="button" data-del-hol="${h.id}" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 font-bold text-[11px] cursor-pointer">Hapus</button>
-      </div>`;
-    }).join('') : '<p class="text-slate-400">Belum ada tanggal libur pada tahun ini. Tambahkan tanggal merah & cuti bersama sesuai SKB pemerintah.</p>';
-  } catch (err) {
-    list.innerHTML = `<p class="text-rose-500">${escapeHtml(err.message)}</p>`;
-  }
-}
-
-async function submitHoliday(e) {
-  e.preventDefault();
-  const btn = e.target.querySelector('button[type="submit"]');
-  btn.disabled = true;
-  try {
-    const res = await apiPost('/leave/holidays', {
-      holiday_date: $('cuti-hol-date').value,
-      type: $('cuti-hol-type').value,
-      name: $('cuti-hol-name').value
-    });
-    toast(res.message);
-    $('cuti-hol-date').value = '';
-    $('cuti-hol-name').value = '';
-    loadHolidays();
-  } catch (err) {
-    toast(err.message, 'error');
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-async function deleteHoliday(id) {
-  if (!confirm('Hapus tanggal libur ini? Hari cuti karyawan yang terkait akan dihitung ulang.')) return;
-  try {
-    const res = await apiDelete(`/leave/holidays/${id}`);
-    toast(res.message);
-    loadHolidays();
   } catch (err) {
     toast(err.message, 'error');
   }

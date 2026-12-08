@@ -561,7 +561,7 @@ function renderLeave() {
   document.getElementById('leave-mini-title').textContent = `Sisa Cuti Tahunan ${s.year}`;
   document.getElementById('leave-card-subtitle').textContent = notStarted
     ? `Pencatatan jatah cuti berlaku mulai ${fmtLeaveDate(leave_start_date)}. Sisa jatah hangus di akhir tahun.`
-    : 'Sisa jatah hangus di akhir tahun. Hari dihitung Senin–Jumat (di luar tanggal merah & hari libur roster).';
+    : 'Sisa jatah hangus di akhir tahun. Hari dihitung Senin–Jumat (di luar hari libur roster).';
 
   if (!s.is_eligible) {
     badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 bg-slate-100 text-slate-600 border-slate-200';
@@ -595,7 +595,6 @@ function renderLeave() {
       ${stat('Jatah', `${s.quota_days} hari`)}
       ${stat('Terpakai', `${s.used_days} hari`)}
       ${stat('Menunggu', `${s.pending_days} hari`, s.pending_days ? 'text-amber-600' : 'text-slate-800')}
-      ${stat('Cuti Bersama', `${s.cuti_bersama_days} hari`)}
       ${s.adjustment_days ? stat('Penyesuaian', `${s.adjustment_days > 0 ? '+' : ''}${s.adjustment_days} hari`) : ''}
     </div>`;
 
@@ -614,16 +613,6 @@ function renderLeave() {
           <p class="text-[11px] text-slate-500">Cuti • ${x.days} hari kerja${x.status === 'rejected' ? ' (tidak memotong jatah)' : ''}</p>
         </div>
         <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${(STATUS[x.status] || ['', 'bg-slate-100 text-slate-600'])[1]}">${(STATUS[x.status] || [escapeHtml(x.status)])[0]}</span>
-      </div>`
-    })),
-    ...s.cuti_bersama.map((c) => ({
-      sort: c.date,
-      html: `<div class="flex items-start justify-between gap-2 border border-slate-100 rounded-xl p-2.5 bg-slate-50/50">
-        <div class="min-w-0">
-          <p class="font-bold text-slate-800">${fmtLeaveDate(c.date)}</p>
-          <p class="text-[11px] text-slate-500">Cuti Bersama • ${escapeHtml(c.name)} • 1 hari</p>
-        </div>
-        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 bg-indigo-50 text-indigo-700 border-indigo-200">Cuti Bersama</span>
       </div>`
     })),
     ...s.adjustments.map((a) => ({

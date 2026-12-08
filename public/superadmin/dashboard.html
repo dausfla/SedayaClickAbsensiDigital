@@ -1044,7 +1044,7 @@
                 </span>
                 <span>Jatah Cuti Tahunan</span>
               </h1>
-              <p id="cuti-info-text" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Atur karyawan yang berhak cuti, jatah per tahun, saldo awal, dan kalender libur. Persetujuan cuti tetap melalui modul Pengajuan.</p>
+              <p id="cuti-info-text" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Atur karyawan yang berhak cuti, jatah per tahun, dan saldo awal. Persetujuan cuti tetap melalui modul Pengajuan.</p>
             </div>
             <div class="flex flex-wrap items-end gap-2">
               <div>
@@ -1061,7 +1061,6 @@
           <div class="flex gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl overflow-x-auto" role="tablist">
             <button type="button" data-cuti-tab="jatah" class="cuti-tab flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold cursor-pointer">Jatah Karyawan</button>
             <button type="button" data-cuti-tab="penyesuaian" class="cuti-tab flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold cursor-pointer">Penyesuaian &amp; Saldo Awal</button>
-            <button type="button" data-cuti-tab="libur" class="cuti-tab flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-bold cursor-pointer">Kalender Libur</button>
           </div>
         </div>
 
@@ -1108,13 +1107,12 @@
                     <th class="p-3 text-center">Penyesuaian</th>
                     <th class="p-3 text-center">Terpakai</th>
                     <th class="p-3 text-center">Menunggu</th>
-                    <th class="p-3 text-center">Cuti Bersama</th>
                     <th class="p-3 text-center">Sisa</th>
                     <th class="p-3 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="cuti-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/70 text-slate-700 dark:text-slate-200">
-                  <tr><td colspan="10" class="p-6 text-center text-slate-400">Memuat...</td></tr>
+                  <tr><td colspan="9" class="p-6 text-center text-slate-400">Memuat...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1153,39 +1151,6 @@
           </div>
         </div>
 
-        <!-- Tab: Kalender Libur -->
-        <div id="cuti-tab-libur" class="cuti-tab-panel hidden space-y-4">
-          <form id="cuti-form-holiday" class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 shadow-sm space-y-3">
-            <div>
-              <h2 class="text-sm font-bold text-slate-800 dark:text-white">Tambah Tanggal Merah / Cuti Bersama</h2>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"><strong>Tanggal merah</strong> tidak dihitung sebagai hari cuti. <strong>Cuti bersama</strong> juga tidak dihitung, tetapi memotong jatah karyawan yang berhak cuti.</p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-hol-date">Tanggal</label>
-                <input id="cuti-hol-date" type="date" required class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20">
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-hol-type">Jenis</label>
-                <select id="cuti-hol-type" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20">
-                  <option value="libur">Tanggal Merah</option>
-                  <option value="cuti_bersama">Cuti Bersama</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1" for="cuti-hol-name">Keterangan</label>
-                <input id="cuti-hol-name" type="text" required maxlength="150" placeholder="Tahun Baru Masehi" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white text-xs outline-none focus:ring-2 focus:ring-brand-500/20">
-              </div>
-              <div class="flex items-end">
-                <button type="submit" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50 w-full">Simpan</button>
-              </div>
-            </div>
-          </form>
-          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 sm:p-5 shadow-sm">
-            <h2 class="text-sm font-bold text-slate-800 dark:text-white mb-3">Kalender Libur <span id="cuti-hol-year-label"></span></h2>
-            <div id="cuti-hol-list" class="space-y-2 text-xs"></div>
-          </div>
-        </div>
       </section>
 
       <!-- Modal: Kelola Cuti Karyawan -->
@@ -1636,7 +1601,7 @@
         </div>
         <div class="flex-1 min-w-0">
           <div class="font-bold text-slate-900 dark:text-white text-sm">Jatah Cuti</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400 truncate">Hak cuti karyawan, saldo, kalender libur & ekspor</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 truncate">Hak cuti karyawan, saldo & ekspor</div>
         </div>
         <svg class="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
       </button>

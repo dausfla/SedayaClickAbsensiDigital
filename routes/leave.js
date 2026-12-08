@@ -1,7 +1,7 @@
 // routes/leave.js
 // Modul Jatah Cuti Tahunan.
 // - Karyawan: lihat sisa jatah & riwayat cuti miliknya sendiri.
-// - Super Admin: atur siapa yang berhak cuti, jatah, penyesuaian/saldo awal, kalender libur, ekspor Excel.
+// - Super Admin: atur siapa yang berhak cuti, jatah, penyesuaian/saldo awal, ekspor Excel.
 // Persetujuan cuti tetap di modul Pengajuan (Admin Manager & Super Admin).
 
 const express = require('express');
@@ -144,7 +144,6 @@ router.get('/summary', ...superOnly, async (req, res) => {
         adjustment_days: s.adjustment_days,
         used_days: s.used_days,
         pending_days: s.pending_days,
-        cuti_bersama_days: s.cuti_bersama_days,
         remaining_days: s.remaining_days
       };
     });
@@ -167,7 +166,7 @@ router.get('/summary', ...superOnly, async (req, res) => {
 
 /**
  * GET /api/leave/employees/:userId?year=
- * Detail satu karyawan (riwayat pengajuan cuti, penyesuaian, cuti bersama).
+ * Detail satu karyawan (riwayat pengajuan cuti & penyesuaian).
  */
 router.get('/employees/:userId', ...superOnly, async (req, res) => {
   try {
@@ -316,56 +315,6 @@ router.delete('/adjustments/:id', ...superOnly, async (req, res) => {
     res.json({ success: true, message: 'Penyesuaian dihapus.' });
   } catch (err) {
     handleError(res, err, 'Gagal menghapus penyesuaian.');
-  }
-});
-
-/**
- * GET /api/leave/holidays?year=
- */
-router.get('/holidays', ...superOnly, async (req, res) => {
-  try {
-    const year = parseYear(req.query.year);
-    const [rows] = await pool.query(
-      `SELECT id, holiday_date, type, name FROM leave_holidays
-       WHERE holiday_date BETWEEN ? AND ? ORDER BY holiday_date ASC`,
-      [`${year}-01-01`, `${year}-12-31`]
-    );
-    res.json({ success: true, holidays: rows });
-  } catch (err) {
-    handleError(res, err, 'Gagal memuat kalender libur.');
-  }
-});
-
-/**
- * POST /api/leave/holidays
- * body: { holiday_date, type: 'libur'|'cuti_bersama', name }
- */
-router.post('/holidays', ...superOnly, async (req, res) => {
-  try {
-    const { holiday_date, type } = req.body;
-    const name = String(req.body.name || '').trim().slice(0, 150);
-    if (!isValidDate(holiday_date)) return res.status(400).json({ success: false, message: 'Tanggal tidak valid.' });
-    if (!['libur', 'cuti_bersama'].includes(type)) return res.status(400).json({ success: false, message: 'Jenis libur tidak valid.' });
-    if (!name) return res.status(400).json({ success: false, message: 'Keterangan libur wajib diisi.' });
-
-    const [r] = await pool.query(
-      `INSERT INTO leave_holidays (holiday_date, type, name, created_by) VALUES (?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE type = VALUES(type), name = VALUES(name)`,
-      [holiday_date, type, name, req.session.user.id]
-    );
-    res.status(201).json({ success: true, message: 'Tanggal libur tersimpan.', id: r.insertId });
-  } catch (err) {
-    handleError(res, err, 'Gagal menyimpan tanggal libur.');
-  }
-});
-
-router.delete('/holidays/:id', ...superOnly, async (req, res) => {
-  try {
-    const [r] = await pool.query('DELETE FROM leave_holidays WHERE id = ?', [Number(req.params.id)]);
-    if (!r.affectedRows) return res.status(404).json({ success: false, message: 'Data tidak ditemukan.' });
-    res.json({ success: true, message: 'Tanggal libur dihapus.' });
-  } catch (err) {
-    handleError(res, err, 'Gagal menghapus tanggal libur.');
   }
 });
 
