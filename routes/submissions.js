@@ -6,7 +6,7 @@ const express = require('express');
 const pool = require('../config/db');
 const { requireAuth, requireRole, requireActiveAccount } = require('../middleware/auth');
 const { uploadSubmissionAttachment } = require('../utils/uploadConfig');
-const { leaveInfoForRange } = require('../utils/leaveCalc');
+const { leaveInfoForRange, computeSummaries, defaultLeaveYear } = require('../utils/leaveCalc');
 
 const router = express.Router();
 
@@ -59,11 +59,15 @@ router.post(
         }
       }
 
-      // Jatah cuti tahunan: hanya karyawan yang berhak yang boleh mengajukan cuti (mulai LEAVE_START_DATE).
+      // Jatah cuti tahunan: hanya karyawan yang berhak yang boleh mengajukan cuti, termasuk untuk
+      // tanggal sebelum LEAVE_START_DATE (dinilai dari hak cuti tahun berjalan).
       // Karyawan yang belum berhak diarahkan memakai pengajuan Izin.
       if (type === 'cuti') {
         const info = await leaveInfoForRange(userId, effectiveStartDate, effectiveEndDate);
-        if (info.applicable && !info.is_eligible) {
+        const isEligible = info.applicable
+          ? info.is_eligible
+          : (await computeSummaries([userId], defaultLeaveYear())).get(userId).is_eligible;
+        if (!isEligible) {
           return res.status(400).json({
             success: false,
             code: 'LEAVE_NOT_ELIGIBLE',

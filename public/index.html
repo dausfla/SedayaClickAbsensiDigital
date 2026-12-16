@@ -4,314 +4,178 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SedayaClick — Presensi Digital</title>
-  <meta name="theme-color" content="#4338CA" />
+  <title>SedayaClick — Absensi Karyawan</title>
+  <meta name="theme-color" content="#FAF8FF" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="/js/splash-screen.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/karyawan.css" />
+  <script src="/js/splash-screen.js" data-tema="karyawan"></script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace']
-          },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              200: '#c7d2fe',
-              500: '#4f46e5',
-              600: '#4338CA',
-              700: '#3730a3',
-              900: '#1e1b4b'
-            }
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-      letter-spacing: -0.011em;
-    }
-
-    .font-mono {
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .tab-active {
-      color: #4338CA;
-      font-weight: 700;
-    }
-  </style>
+  <script src="/js/tema-karyawan.js"></script>
 </head>
 
-<body class="min-h-screen bg-slate-900 text-slate-100 antialiased flex items-center justify-center p-3 sm:p-6 selection:bg-brand-500 selection:text-white relative">
-  <!-- Subtle architectural background pattern -->
-  <div class="fixed inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-40 pointer-events-none"></div>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
 
-  <!-- Main Workstation Authentication Card -->
-  <div class="w-full max-w-md bg-slate-950/90 rounded-3xl border border-slate-800 shadow-2xl p-6 sm:p-8 backdrop-blur-xl relative z-10 space-y-6">
+  <!-- Pesan hasil masuk / daftar -->
+  <div id="alert-box" role="alert" class="k-toast hidden" style="padding:12px 16px"></div>
 
-    <!-- Brand Header -->
-    <div class="flex items-center gap-3.5 pb-2 border-b border-slate-800/80">
-      <div class="w-11 h-11 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-500/25 border border-brand-400/30 shrink-0">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
+  <!-- ================= WELCOME ================= -->
+  <main id="view-welcome" class="k-page k-page-wa k-page-lega">
+    <header class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-md bg-white border border-light-outline-variant/70 flex items-center justify-center p-1 shadow-sm shrink-0">
+        <img src="/icons/logo-rbs.png" alt="" class="w-full h-full object-contain" />
       </div>
       <div>
-        <h1 class="text-xl font-bold tracking-tight text-white leading-tight">SedayaClick</h1>
-        <p class="text-xs text-slate-400 font-medium">Sistem Presensi & Manajemen Kerja Digital</p>
+        <p class="text-label-md">PT. Rancang Bangun Sedaya</p>
+        <p class="text-label-sm text-light-on-surface-variant">Absensi Karyawan</p>
       </div>
-    </div>
+    </header>
 
-    <!-- Alert Notification Box -->
-    <div id="alert-box" class="hidden text-xs font-semibold rounded-xl px-4 py-3 border transition-all"></div>
+    <section class="flex-1 flex items-center justify-center k-enter">
+      <img src="/img/welcome.jpg" alt="Suasana kantor PT. Rancang Bangun Sedaya" class="k-hero w-full rounded-xl border border-light-outline-variant/60 shadow-sm object-cover" style="object-position:50% 70%" />
+    </section>
 
-    <!-- FORM LOGIN (SIGN IN) -->
-    <form id="form-login" class="space-y-4">
+    <article class="k-card k-enter" style="gap:20px">
       <div>
-        <h2 class="text-base font-bold text-white">Masuk ke Sistem</h2>
-        <p class="text-xs text-slate-400 mt-0.5">Gunakan kredensial akun terdaftar perusahaan</p>
+        <h1 class="font-headline text-headline-lg-mobile">SedayaClick</h1>
+        <p class="mt-2 text-body-md text-light-on-surface-variant">Presensi, izin, cuti, dan lembur karyawan Rancang Bangun Sedaya.</p>
       </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Email</label>
-        <input required type="email" id="login-email"
-          class="w-full rounded-xl bg-slate-900 border border-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition-all focus:outline-none font-medium"
-          placeholder="nama@perusahaan.com" />
+      <ul class="flex flex-wrap gap-1.5" aria-label="Fitur utama">
+          <li class="inline-flex items-center gap-1.5 bg-light-surface-container-low text-light-primary border border-light-outline-variant/70 rounded-full px-2 py-1.5 text-label-sm"><svg class="k-ikon !w-4 !h-4" aria-hidden="true"><use href="/icons/ikon.svg#fingerprint"/></svg>Presensi</li>
+          <li class="inline-flex items-center gap-1.5 bg-light-surface-container-low text-light-primary border border-light-outline-variant/70 rounded-full px-2 py-1.5 text-label-sm"><svg class="k-ikon !w-4 !h-4" aria-hidden="true"><use href="/icons/ikon.svg#event-available"/></svg>Izin &amp; Cuti</li>
+          <li class="inline-flex items-center gap-1.5 bg-light-surface-container-low text-light-primary border border-light-outline-variant/70 rounded-full px-2 py-1.5 text-label-sm"><svg class="k-ikon !w-4 !h-4" aria-hidden="true"><use href="/icons/ikon.svg#schedule"/></svg>Lembur</li>
+      </ul>
+      <div class="flex flex-col gap-1">
+        <button type="button" id="btn-ke-masuk" class="k-btn k-btn-primary">Masuk <svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#arrow-forward"/></svg></button>
+        <button type="button" id="btn-install-pwa" class="min-h-[44px] text-label-md text-light-primary cursor-pointer">Pasang aplikasi di HP</button>
       </div>
+    </article>
+  </main>
 
-      <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
-        <div class="relative">
-          <input required type="password" id="login-password"
-            class="w-full rounded-xl bg-slate-900 border border-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 pl-4 pr-11 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 transition-all focus:outline-none font-medium"
-            placeholder="••••••••" />
-          <button type="button" id="toggle-login-password"
-            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1 transition-colors cursor-pointer"
-            title="Tampilkan/Sembunyikan Password">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            </svg>
-          </button>
+  <!-- ================= MASUK ================= -->
+  <main id="view-masuk" class="k-page k-page-wa k-page-lega hidden">
+      <header class="flex items-center gap-gutter-md">
+        <button type="button" id="btn-masuk-kembali" class="k-round" aria-label="Kembali"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#arrow-back"/></svg></button>
+        <h1 class="font-headline text-headline-md">Masuk</h1>
+      </header>
+
+    <section class="flex-1 flex flex-col justify-center gap-gutter-lg">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-md bg-white border border-light-outline-variant/70 flex items-center justify-center p-1.5 shadow-sm shrink-0">
+          <img src="/icons/logo-rbs.png" alt="" class="w-full h-full object-contain" />
+        </div>
+        <div>
+          <p class="font-headline text-title-md">SedayaClick</p>
+          <p class="text-label-sm text-light-on-surface-variant">PT. Rancang Bangun Sedaya</p>
         </div>
       </div>
 
-      <!-- Remember Me & Forgot Password -->
-      <div class="flex items-center justify-between pt-0.5">
-        <label class="flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-slate-400 hover:text-slate-300">
-          <input type="checkbox" id="login-remember-me" class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-brand-600 focus:ring-brand-500 transition cursor-pointer" />
-          <span>Ingatkan Saya</span>
+      <form id="form-login" class="k-card">
+        <div>
+          <label for="login-email" class="k-label">Email</label>
+          <input required type="email" id="login-email" class="k-input" placeholder="nama@perusahaan.com" autocomplete="username" inputmode="email" autocapitalize="none" />
+        </div>
+        <div>
+          <label for="login-password" class="k-label">Kata sandi</label>
+          <div class="relative">
+            <input required type="password" id="login-password" class="k-input" style="padding-right:76px" placeholder="" autocomplete="current-password" />
+            <button type="button" id="toggle-login-password" data-lihat="login-password" class="absolute right-1 top-0 h-full px-4 font-body text-label-md text-light-primary cursor-pointer">Lihat</button>
+          </div>
+        </div>
+        <label class="inline-flex items-center gap-3 min-h-[44px] cursor-pointer select-none text-body-md">
+          <input type="checkbox" id="login-remember-me" class="w-5 h-5 cursor-pointer" style="accent-color:#003FB1" />
+          <span>Ingat saya</span>
         </label>
-        <button type="button" id="btn-forgot-password" class="text-xs font-semibold text-brand-400 hover:text-brand-300 transition-colors cursor-pointer">
-          Lupa Password?
-        </button>
-      </div>
+        <button type="submit" class="k-btn k-btn-primary">Masuk <svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#arrow-forward"/></svg></button>
+      </form>
 
-      <button type="submit"
-        class="w-full rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm py-3 transition-all active:scale-[0.99] shadow-md shadow-brand-600/20 cursor-pointer mt-2">
-        Masuk
-      </button>
+      <p class="text-center text-body-md text-light-on-surface-variant">
+        Belum punya akun?
+        <button type="button" id="tab-register" class="min-h-[44px] px-1 text-label-md text-light-primary cursor-pointer">Daftar akun baru</button>
+      </p>
+    </section>
+    <p class="text-center text-balance text-label-sm text-light-on-surface-variant">Lupa kata sandi? Hubungi admin sistem via Technical Support.</p>
+  </main>
 
-      <div class="border-t border-slate-800/80 pt-4 text-center">
-        <p class="text-xs text-slate-400">
-          Belum memiliki akun?
-          <button type="button" id="tab-register" class="font-bold text-brand-400 hover:text-brand-300 transition-colors ml-1 cursor-pointer">Daftar Akun Baru</button>
-        </p>
-      </div>
-    </form>
+  <!-- ================= DAFTAR ================= -->
+  <main id="view-daftar" class="k-page k-page-wa hidden">
+      <header class="flex items-center gap-gutter-md">
+        <button type="button" id="tab-login" class="k-round" aria-label="Kembali"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#arrow-back"/></svg></button>
+        <h1 class="font-headline text-headline-md">Daftar Akun</h1>
+      </header>
 
-    <!-- FORM REGISTER (DAFTAR AKUN) -->
-    <form id="form-register" class="space-y-3.5 hidden">
-      <!-- Back button & Title -->
-      <div class="flex items-center justify-between pb-2 border-b border-slate-800">
-        <button type="button" id="tab-login"
-          class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors cursor-pointer">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-          <span>Kembali ke Login</span>
-        </button>
-        <span class="text-[11px] font-semibold text-brand-400 bg-brand-950/60 border border-brand-800/50 px-2.5 py-0.5 rounded-full">Pendaftaran Akun</span>
-      </div>
-
-      <div>
-        <h2 class="text-base font-bold text-white">Buat Akun Baru</h2>
-        <p class="text-xs text-slate-400 mt-0.5">Lengkapi data profil karyawan di bawah ini</p>
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Lengkap</label>
-        <input required type="text" id="reg-full-name"
-          class="w-full rounded-xl bg-slate-900 border border-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 px-3.5 py-2 text-sm text-slate-100 placeholder:text-slate-500 transition-all focus:outline-none font-medium"
-          placeholder="Nama sesuai KTP" />
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1">Email</label>
-        <input required type="email" id="reg-email"
-          class="w-full rounded-xl bg-slate-900 border border-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 px-3.5 py-2 text-sm text-slate-100 placeholder:text-slate-500 transition-all focus:outline-none font-medium"
-          placeholder="nama@perusahaan.com" />
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
-        <div class="relative">
-          <input required minlength="6" type="password" id="reg-password"
-            class="w-full rounded-xl bg-slate-900 border border-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 pl-3.5 pr-11 py-2 text-sm text-slate-100 placeholder:text-slate-500 transition-all focus:outline-none font-medium"
-            placeholder="Minimal 6 karakter" />
-          <button type="button" id="toggle-reg-password"
-            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1 transition-colors cursor-pointer"
-            title="Tampilkan/Sembunyikan Password">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2.5">
+    <form id="form-register" class="k-card">
+      <p class="text-body-md text-light-on-surface-variant">Akun dapat dipakai setelah disetujui admin.</p>
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Divisi</label>
-          <select required id="reg-division"
-            class="w-full rounded-xl bg-slate-900 border border-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 px-3 py-2 text-xs font-medium text-slate-100 focus:outline-none transition-all"></select>
+          <label for="reg-full-name" class="k-label">Nama lengkap</label>
+          <input required type="text" id="reg-full-name" class="k-input" placeholder="Sesuai KTP" autocomplete="name" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Jabatan</label>
-          <select required id="reg-position"
-            class="w-full rounded-xl bg-slate-900 border border-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 px-3 py-2 text-xs font-medium text-slate-100 focus:outline-none transition-all"></select>
+          <label for="reg-email" class="k-label">Email</label>
+          <input required type="email" id="reg-email" class="k-input" placeholder="nama@perusahaan.com" autocomplete="email" autocapitalize="none" />
         </div>
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1">Nomor WhatsApp</label>
-        <input required type="tel" id="reg-whatsapp"
-          class="w-full rounded-xl bg-slate-900 border border-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 px-3.5 py-2 text-sm text-slate-100 placeholder:text-slate-500 transition-all focus:outline-none font-medium"
-          placeholder="08xxxxxxxxxx" />
-      </div>
-
-      <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1">Alamat Tempat Tinggal</label>
-        <textarea required id="reg-address" rows="2"
-          class="w-full rounded-xl bg-slate-900 border border-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 px-3.5 py-2 text-sm text-slate-100 placeholder:text-slate-500 transition-all focus:outline-none font-medium"
-          placeholder="Alamat domisili lengkap..."></textarea>
-      </div>
-
-      <button type="submit"
-        class="w-full rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm py-3 transition-all active:scale-[0.99] shadow-md shadow-brand-600/20 cursor-pointer mt-1">
-        Daftar Akun
-      </button>
-
-      <p class="text-[11px] text-slate-400 text-center leading-relaxed">Pendaftaran akun baru akan melalui verifikasi Super Admin sebelum dapat digunakan.</p>
+        <div>
+          <label for="reg-password" class="k-label">Kata sandi</label>
+          <div class="relative">
+            <input required type="password" id="reg-password" class="k-input" style="padding-right:76px" placeholder="Minimal 6 karakter" minlength="6" autocomplete="new-password" />
+            <button type="button" id="toggle-reg-password" data-lihat="reg-password" class="absolute right-1 top-0 h-full px-4 font-body text-label-md text-light-primary cursor-pointer">Lihat</button>
+          </div>
+        </div>
+        <div>
+          <label for="reg-division" class="k-label">Divisi</label>
+          <select required id="reg-division" class="k-input"></select>
+        </div>
+        <div>
+          <label for="reg-position" class="k-label">Jabatan</label>
+          <select required id="reg-position" class="k-input"></select>
+        </div>
+        <div>
+          <label for="reg-whatsapp" class="k-label">Nomor WhatsApp</label>
+          <input required type="tel" id="reg-whatsapp" class="k-input" placeholder="08xxxxxxxxxx" autocomplete="tel" />
+        </div>
+        <div>
+          <label for="reg-address" class="k-label">Alamat tempat tinggal</label>
+          <textarea required id="reg-address" rows="2" class="k-input"></textarea>
+        </div>
+      <button type="submit" class="k-btn k-btn-primary">Daftar</button>
     </form>
+  </main>
 
-    <!-- PWA Install Button -->
-    <button type="button" id="btn-install-pwa"
-      class="w-full flex items-center justify-center gap-2 text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl py-2.5 px-4 shadow-xs active:scale-[0.99] transition-all cursor-pointer">
-      <svg class="w-4 h-4 text-brand-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-      </svg>
-      <span>Install Aplikasi (Tambah ke Beranda)</span>
-    </button>
+  <!-- Bantuan WhatsApp -->
+  <a href="https://wa.me/6285924518195" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Technical Support 0859-2451-8195"
+    class="k-wa z-20 flex items-center gap-gutter-sm min-h-[44px] bg-white text-light-primary border border-light-outline-variant/80 rounded-full px-gutter-md shadow-md text-label-md">
+    <svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#whatsapp"/></svg> Technical Support
+  </a>
 
-    <!-- Footer Copyright -->
-    <div class="text-center text-[11px] text-slate-500 font-medium pt-1">
-      &copy; 2026 SedayaClick. Seluruh hak cipta dilindungi.
-    </div>
-  </div>
-
-  <!-- PWA Install Guide Modal -->
-  <div id="pwa-install-modal"
-    class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-    <div
-      class="bg-slate-900 text-slate-100 rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-slate-800 animate-in fade-in zoom-in-95 duration-200">
-      <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-brand-500/10 text-brand-400 flex items-center justify-center border border-brand-500/20">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-          </div>
-          <div>
-            <h3 class="font-bold text-sm text-white">Install SedayaClick</h3>
-            <p class="text-[11px] text-slate-400 font-medium">Panduan Tambah ke Layar Utama</p>
-          </div>
-        </div>
-        <button id="btn-close-pwa-modal"
-          class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+  <!-- Panduan pasang aplikasi -->
+  <div id="pwa-install-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
+    <div role="dialog" aria-modal="true" aria-label="Pasang SedayaClick di HP" class="w-full max-w-md bg-white rounded-t-xl sm:rounded-xl p-gutter-lg flex flex-col gap-gutter-md" style="padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px))">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <h2 class="font-headline text-headline-md">Pasang di HP</h2>
+        <button type="button" id="btn-close-pwa-modal" class="k-round" aria-label="Tutup"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#close"/></svg></button>
       </div>
-
-      <!-- iOS Safari Instructions -->
-      <div id="pwa-instructions-ios" class="space-y-3 text-xs text-slate-300">
-        <p class="font-medium text-slate-200">Petunjuk Pemasangan di iPhone / iPad (Safari):</p>
-        <ol class="space-y-2 list-decimal list-inside bg-slate-950 p-3.5 rounded-xl border border-slate-800 leading-relaxed font-normal">
-          <li>Tekan tombol <strong>Bagikan (Share)</strong> di bagian bawah Safari.</li>
-          <li>Gulir menu ke bawah lalu pilih <strong>"Tambahkan ke Layar Utama"</strong> (Add to Home Screen).</li>
-          <li>Ketuk <strong>"Tambah"</strong> di pojok kanan atas.</li>
-        </ol>
-      </div>
-
-      <!-- Android / Chrome Instructions -->
-      <div id="pwa-instructions-android" class="space-y-3 text-xs text-slate-300 hidden">
-        <p class="font-medium text-slate-200">Petunjuk Pemasangan di Android (Chrome):</p>
-        <ol class="space-y-2 list-decimal list-inside bg-slate-950 p-3.5 rounded-xl border border-slate-800 leading-relaxed font-normal">
-          <li>Tekan menu <strong>titik tiga (⋮)</strong> di pojok kanan atas Chrome.</li>
-          <li>Pilih opsi <strong>"Tambahkan ke Layar Utama"</strong> atau <strong>"Install Aplikasi"</strong>.</li>
-          <li>Konfirmasi pemasangan.</li>
-        </ol>
-      </div>
-
-      <button id="btn-pwa-modal-ok"
-        class="mt-5 w-full bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs py-2.5 rounded-xl shadow-md shadow-brand-600/20 active:scale-[0.98] transition-all cursor-pointer">
-        Mengerti
-      </button>
+      <ol id="pwa-instructions-ios" class="list-decimal pl-5 space-y-2 text-body-md">
+        <li>Buka halaman ini di Safari, lalu tekan tombol <strong>Bagikan</strong>.</li>
+        <li>Pilih <strong>Tambahkan ke Layar Utama</strong>.</li>
+        <li>Ketuk <strong>Tambah</strong> di pojok kanan atas.</li>
+      </ol>
+      <ol id="pwa-instructions-android" class="hidden list-decimal pl-5 space-y-2 text-body-md">
+        <li>Di Chrome, tekan menu <strong>titik tiga</strong> di pojok kanan atas.</li>
+        <li>Pilih <strong>Tambahkan ke Layar Utama</strong> atau <strong>Instal aplikasi</strong>.</li>
+        <li>Setujui pemasangan.</li>
+      </ol>
+      <button type="button" id="btn-pwa-modal-ok" class="k-btn k-btn-primary">Mengerti</button>
     </div>
   </div>
 
   <script type="module" src="/js/pwa-register.js"></script>
   <script type="module" src="/js/auth-page.js"></script>
-  <script>
-    // Show / Hide Password Helper
-    function initPasswordToggle(inputId, buttonId) {
-      const input = document.getElementById(inputId);
-      const button = document.getElementById(buttonId);
-      if (!input || !button) return;
-
-      button.addEventListener('click', () => {
-        const isPassword = input.type === 'password';
-        input.type = isPassword ? 'text' : 'password';
-        button.innerHTML = isPassword
-          ? `<svg class="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a10.047 10.047 0 013.98-1.063c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m-1.782 1.782l-10-10"/></svg>`
-          : `<svg class="w-4 h-4 text-slate-500 hover:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`;
-      });
-    }
-
-    initPasswordToggle('login-password', 'toggle-login-password');
-    initPasswordToggle('reg-password', 'toggle-reg-password');
-
-    // Forgot password alert handler
-    const btnForgot = document.getElementById('btn-forgot-password');
-    if (btnForgot) {
-      btnForgot.addEventListener('click', () => {
-        alert('Silakan hubungi Super Admin atau Admin Manager perusahaan Anda untuk melakukan reset password akun.');
-      });
-    }
-  </script>
 </body>
 
 </html>

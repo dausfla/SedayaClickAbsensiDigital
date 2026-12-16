@@ -5,6 +5,9 @@
   // Hanya buat jika belum ada di DOM
   if (document.getElementById('sedaya-splash-screen')) return;
 
+  // <script data-tema="karyawan"> = varian terang berlogo RBS; tanpa atribut = tampilan lama (admin).
+  const temaKaryawan = document.currentScript && document.currentScript.dataset.tema === 'karyawan';
+
   const splash = document.createElement('div');
   splash.id = 'sedaya-splash-screen';
   splash.className = 'fixed inset-0 z-[10000] flex flex-col items-center justify-center bg-slate-950 text-white select-none transition-all duration-600 ease-out';
@@ -37,6 +40,16 @@
     </div>
   `;
 
+  if (temaKaryawan) {
+    splash.className = '';
+    splash.style.cssText += 'position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#FAF8FF;transition:opacity .5s ease-out;';
+    splash.innerHTML = `
+      <img src="/icons/logo-rbs.png" alt="PT. Rancang Bangun Sedaya" width="150" height="129" style="object-fit:contain" />
+      <div style="position:relative;width:120px;height:4px;border-radius:99px;background:#DFE1F3;overflow:hidden">
+        <div class="sedaya-progress-runner" style="position:absolute;top:0;bottom:0;width:33%;border-radius:99px;background:#003FB1"></div>
+      </div>`;
+  }
+
   // Inject Keyframe CSS untuk runner
   const style = document.createElement('style');
   style.id = 'sedaya-splash-style';
@@ -65,7 +78,7 @@
       const el = document.getElementById('sedaya-splash-screen');
       if (el) {
         el.style.opacity = '0';
-        el.style.transform = 'scale(1.03)';
+        if (!temaKaryawan) el.style.transform = 'scale(1.03)';
         el.style.pointerEvents = 'none';
         setTimeout(() => {
           el.remove();

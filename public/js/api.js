@@ -110,7 +110,7 @@ export function apiPostFormProgress(path, formData, { onProgress, timeoutMs = 18
       }
       resolve(body);
     };
-    const putus = () => reject(new Error('Koneksi terputus saat mengirim. Pastikan sinyal/internet stabil, lalu tekan Konfirmasi lagi.'));
+    const putus = () => reject(new Error('Koneksi terputus saat mengirim. Pastikan sinyal/internet stabil, lalu coba kirim lagi.'));
     xhr.onerror = putus;
     xhr.onabort = putus;
     xhr.ontimeout = () => reject(new Error('Pengiriman melebihi batas waktu (sinyal lemah). Coba lagi di tempat dengan sinyal lebih baik.'));

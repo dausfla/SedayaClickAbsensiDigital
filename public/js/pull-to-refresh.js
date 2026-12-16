@@ -39,6 +39,8 @@
 
   function onTouchStart(e) {
     if (isRefreshing) return;
+    // Halaman boleh mematikan fitur ini (mis. saat kamera atau formulir terbuka) agar isian tidak hilang
+    if (document.body.dataset.ptr === 'off') { isPulling = false; return; }
     // Pemicu hanya aktif bila pengguna berada di paling atas halaman (scrollY <= 0)
     if (window.scrollY <= 2 || document.documentElement.scrollTop <= 2) {
       startY = e.touches[0].clientY;

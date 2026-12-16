@@ -4,762 +4,415 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>SedayaClick — Karyawan</title>
-  <meta name="theme-color" content="#2563EB" />
+  <meta name="theme-color" content="#FAF8FF" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-  <!-- Google Font: Plus Jakarta Sans -->
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="/js/splash-screen.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/karyawan.css" />
+  <script src="/js/splash-screen.js" data-tema="karyawan"></script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
-          colors: {
-            brand: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8'
-            },
-            emerald: {
-              500: '#10b981',
-              600: '#059669'
-            },
-            rose: {
-              50: '#fff1f2',
-              500: '#f43f5e',
-              600: '#e11d48'
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    html, body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      touch-action: manipulation;
-      -webkit-text-size-adjust: 100%;
-      overscroll-behavior-y: contain;
-    }
-    @media (max-width: 640px) {
-      input, select, textarea {
-        font-size: 16px !important;
-      }
-    }
-    video { transform: scaleX(-1); }
-    
-    /* Glass Dock Styling */
-    .glass-dock {
-      background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      box-shadow: 0 16px 36px -10px rgba(37, 99, 235, 0.18), 0 6px 20px -4px rgba(0, 0, 0, 0.08);
-    }
-    .nav-btn {
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .nav-btn.active {
-      color: #2563eb;
-      font-weight: 700;
-      background-color: rgba(37, 99, 235, 0.1);
-      box-shadow: 0 2px 10px -2px rgba(37, 99, 235, 0.25);
-    }
-    /* Class badge ditimpa JS, jadi tata letaknya dikunci lewat ID. */
-    #status-badge, #overtime-status-badge {
-      flex-shrink: 0;
-      max-width: 50%;
-      text-align: center;
-      line-height: 1.25;
-    }
-    .nav-btn.active svg {
-      stroke: #2563eb;
-      transform: scale(1.1);
-    }
-    .reticle-corner { position: absolute; width: 20px; height: 20px; border-color: #10b981; }
-  </style>
+  <script src="/js/tema-karyawan.js"></script>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800 antialiased flex justify-center items-center" style="padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));">
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
 
-  <!-- Responsive Container -->
-  <div class="w-full max-w-[420px] sm:max-w-[500px] lg:max-w-[600px] bg-slate-50 min-h-screen border-x border-slate-200/80 shadow-2xl relative flex flex-col">
+  <!-- Pemberitahuan (mengambang, terlihat di semua layar termasuk kamera) -->
+  <div id="alert-box" role="alert" class="k-toast hidden">
+    <span id="alert-msg" class="flex-1"></span>
+    <button id="alert-close-btn" type="button" class="w-11 h-11 shrink-0 inline-flex items-center justify-center cursor-pointer" aria-label="Tutup pemberitahuan"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#close"/></svg></button>
+  </div>
 
-    <!-- Header Section (Sleek Glassmorphic Navbar with Logout at Top Right) -->
-    <header class="bg-white/85 backdrop-blur-md sticky top-0 z-30 border-b border-slate-200/60 px-5 py-4 shadow-xs" style="padding-top: calc(1rem + env(safe-area-inset-top, 0px));">
-      <div class="flex items-center justify-between gap-3 w-full">
-        <!-- User Profile Metadata -->
-        <div class="flex flex-col min-w-0">
-          <div class="flex items-center gap-2 mb-1">
-            <span class="text-xs text-slate-400 font-medium">Selamat datang,</span>
-            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/70">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              Aktif
-            </span>
-          </div>
-          <h1 id="employee-name" class="font-bold text-slate-900 text-lg sm:text-xl leading-snug break-words">Memuat...</h1>
-          <p id="header-role" class="text-xs text-slate-500 font-semibold tracking-wide truncate max-w-[220px] sm:max-w-[320px]">Memuat data...</p>
-        </div>
-
-        <!-- Top Right Logout Action Button -->
-        <div class="flex items-center shrink-0">
-          <button id="btn-logout" class="p-2.5 rounded-2xl bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 border border-rose-200/60 shadow-xs transition-all active:scale-95 flex items-center justify-center gap-1.5" title="Keluar">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-          </button>
-        </div>
+  <!-- ================= BERANDA ================= -->
+  <main id="panel-beranda" data-panel class="k-page k-page-nav">
+    <header class="flex items-center justify-between gap-gutter-md">
+      <div class="min-w-0">
+        <p class="text-label-sm text-light-on-surface-variant">Selamat datang,</p>
+        <h1 id="employee-name" class="font-headline text-headline-md break-words">Memuat...</h1>
+        <p id="header-role" class="text-body-md text-light-on-surface-variant"></p>
+      </div>
+      <div class="w-12 h-12 rounded-md bg-white border border-light-outline-variant/70 flex items-center justify-center p-1.5 shadow-sm shrink-0">
+        <img src="/icons/logo-rbs.png" alt="PT. Rancang Bangun Sedaya" class="w-full h-full object-contain" />
       </div>
     </header>
 
-    <main class="px-4 sm:px-5 py-4 sm:py-5 flex-1">
-
-      <!-- Alert Box -->
-      <div id="alert-box" class="hidden mb-4 text-xs font-semibold rounded-xl px-4 py-3 shadow-sm border flex items-center justify-between gap-3 transition-all">
-        <span id="alert-msg" class="flex-1 leading-relaxed"></span>
-        <button id="alert-close-btn" type="button" class="shrink-0 p-1 hover:bg-black/10 dark:hover:bg-white/10 rounded-lg transition-colors cursor-pointer" title="Tutup Notifikasi">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
+    <!-- Kartu absen hari ini -->
+    <article class="rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md bg-dark-surface-container-low text-dark-on-surface">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <p id="live-clock-date" class="text-body-md text-dark-on-surface-variant"></p>
+        <span id="status-badge" class="k-badge k-badge-dark">Memuat</span>
       </div>
-
-      <!-- Banner Ajakan Push Notifikasi PWA -->
-      <div id="banner-push-prompt" class="hidden mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-blue-900 text-white shadow-lg shadow-indigo-900/20 border border-indigo-700/50">
-        <div class="flex items-start gap-3">
-          <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0 border border-white/20">
-            <svg class="w-5 h-5 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-          </div>
-          <div class="flex-1">
-            <h4 class="text-xs font-bold text-white">Aktifkan Notifikasi Absensi 🔔</h4>
-            <p class="text-[11px] text-indigo-100 mt-0.5 leading-snug">Dapatkan pengingat jam masuk & pulang serta pengumuman kantor langsung di layar HP Anda.</p>
-            <div class="flex items-center gap-2 mt-2.5">
-              <button id="btn-allow-push" class="px-3 py-1.5 rounded-xl bg-white text-indigo-900 font-bold text-[11px] hover:bg-indigo-50 shadow-xs transition-all active:scale-95 cursor-pointer">
-                Aktifkan Sekarang
-              </button>
-              <button id="btn-dismiss-push" class="px-2.5 py-1.5 text-[11px] text-indigo-200 hover:text-white font-medium transition-colors cursor-pointer">
-                Nanti Saja
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= TAB 1: BERANDA ================= -->
-      <section id="panel-beranda" class="space-y-5">
-        
-        <!-- Live Clock Widget -->
-        <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-4 sm:p-5 text-white shadow-lg relative overflow-hidden">
-          <div class="absolute -right-4 -bottom-4 sm:-right-6 sm:-bottom-6 w-24 h-24 sm:w-32 sm:h-32 bg-brand-500/10 rounded-full blur-2xl pointer-events-none"></div>
-          <div class="flex items-center justify-between mb-2 sm:mb-3">
-            <p class="text-xs sm:text-sm font-medium text-slate-300 flex items-center gap-1.5 sm:gap-2" id="live-clock-date">-</p>
-            <span class="text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              Waktu Server (WIB)
-            </span>
-          </div>
-          <p class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-mono tabular-nums" id="live-clock-time">00.00.00 WIB</p>
-          <p class="text-[10px] sm:text-xs text-slate-400 mt-1 sm:mt-1.5">Sinkronisasi presisi waktu kerja digital</p>
-        </div>
-
-        <!-- Roster / Schedule Banner -->
-        <div id="roster-schedule-banner" class="hidden p-3.5 sm:p-4 rounded-2xl border transition-all shadow-xs">
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-              <div id="roster-banner-icon" class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm shrink-0 shadow-2xs">
-                <!-- Icon -->
-              </div>
-              <div>
-                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Jadwal Shift Hari Ini</p>
-                <p id="roster-banner-title" class="font-black text-slate-900 text-xs sm:text-sm leading-snug">-</p>
-              </div>
-            </div>
-            <span id="roster-banner-badge" class="px-2.5 py-1 rounded-full text-[11px] font-black uppercase shrink-0">-</span>
-          </div>
-          <button id="btn-open-my-roster" type="button" class="mt-2.5 w-full py-2 px-3 rounded-xl bg-white/90 border border-indigo-200 text-indigo-700 font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs hover:bg-white active:scale-98 transition-all cursor-pointer">
-            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            <span>Lihat Jadwal Roster Sebulan Penuh</span>
-          </button>
-        </div>
-
-        <!-- Roster Calendar Quick Shortcut Card (Khusus Karyawan Shift Khusus / Roster) -->
-        <div id="roster-quick-shortcut" class="hidden bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-100/90 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between shadow-2xs">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      <p id="live-clock-time" class="font-headline text-display-lg-mobile tabular-nums">--.--.--</p>
+      <div class="grid grid-cols-3 gap-gutter-sm pt-3 border-t border-dark-outline-variant/50">
+            <div class="min-w-0">
+              <p class="text-label-sm text-dark-on-surface-variant">Jam kerja</p>
+              <p id="display-work-hours" class="mt-1 text-label-md tabular-nums">–</p>
             </div>
             <div class="min-w-0">
-              <h3 class="font-bold text-slate-800 text-xs sm:text-sm truncate">Jadwal Roster & Shift Kerja</h3>
-              <p class="text-[11px] text-slate-500 truncate">Cek jadwal shift & libur rolling Anda</p>
+              <p class="text-label-sm text-dark-on-surface-variant">Masuk</p>
+              <p id="display-clock-in" class="mt-1 text-label-md tabular-nums">–</p>
             </div>
-          </div>
-          <button id="btn-open-roster-calendar" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-indigo-700 text-xs font-bold shadow-2xs active:scale-95 hover:bg-indigo-50 transition-all shrink-0 cursor-pointer">
-            Buka
-          </button>
-        </div>
-
-        <!-- Today Status Widget -->
-        <div class="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-sm">
-          <div class="flex items-center justify-between gap-2 pb-3 sm:pb-4 border-b border-slate-100">
-            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-              <div class="p-2 sm:p-2.5 bg-brand-50 text-brand-600 rounded-xl">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              </div>
-              <h2 class="font-bold text-slate-800 text-xs sm:text-sm uppercase tracking-wider">Status Kehadiran</h2>
-            </div>
-            <span id="status-badge" class="text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-slate-100 text-slate-500">Belum Absen</span>
-          </div>
-          <div class="grid grid-cols-2 gap-3 sm:gap-4 pt-3 sm:pt-4">
-            <div class="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-100">
-              <p class="text-slate-400 text-[10px] sm:text-[11px] uppercase font-bold tracking-wider mb-0.5 sm:mb-0.75">Clock In</p>
-              <p class="font-bold text-slate-800 text-sm sm:text-base font-mono" id="display-clock-in">-</p>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-100">
-              <p class="text-slate-400 text-[10px] sm:text-[11px] uppercase font-bold tracking-wider mb-0.5 sm:mb-0.75">Clock Out</p>
-              <p class="font-bold text-slate-800 text-sm sm:text-base font-mono" id="display-clock-out">-</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Camera Area -->
-        <div class="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-4 sm:mb-5">
-            <h2 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2 sm:gap-3" id="camera-title">Clock In</h2>
-            <span class="text-[10px] font-mono text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">Kamera WebRTC</span>
-          </div>
-
-          <!-- Camera Viewfinder -->
-          <div class="relative rounded-2xl overflow-hidden bg-slate-950 aspect-square mb-4 shadow-inner border border-slate-800 flex items-center justify-center">
-            <video id="camera-preview" class="w-full h-full object-cover" autoplay playsinline muted></video>
-
-            
-            <!-- Placeholder Screen -->
-            <div id="camera-placeholder" class="absolute inset-0 bg-slate-900/90 backdrop-blur-sm flex flex-col items-center justify-center text-slate-400 text-xs text-center px-6 gap-2">
-              <div class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center text-slate-500 mb-1">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h0.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-              </div>
-              <span class="text-slate-300 font-medium">Aktifkan kamera untuk verifikasi wajah dan presensi</span>
-            </div>
-          </div>
-
-          <!-- GPS Validation Pill -->
-          <div id="gps-status" class="flex items-center gap-2 sm:gap-3 text-sm mb-4 sm:mb-5 bg-slate-50 border border-slate-200/60 p-2.5 sm:p-3 rounded-xl text-slate-600">
-            <span class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0" id="gps-dot"></span>
-            <span id="gps-text" class="truncate font-medium text-xs sm:text-sm">Lokasi belum dikunci</span>
-          </div>
-
-          <!-- Note Area -->
-          <div id="note-wrapper" class="mb-4 sm:mb-5">
-            <label class="block text-sm font-bold text-slate-700 mb-1 sm:mb-1.5">Catatan (opsional)</label>
-            <textarea id="attendance-note" rows="2" class="w-full rounded-xl border border-slate-200 px-3 sm:px-4 py-2 sm:py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50" placeholder="Tuliskan catatan absensi jika ada..."></textarea>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="grid grid-cols-1 gap-2 sm:gap-3">
-            <button id="btn-start-camera" class="bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-500/20 text-white text-sm font-bold rounded-xl py-3.5 sm:py-4 flex items-center justify-center gap-2 sm:gap-3 transition-all duration-200 active:scale-[0.99] cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h0.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3" stroke-width="2"/></svg>
-              <span>Mulai Presensi Masuk</span>
-            </button>
-            <button id="btn-capture" class="hidden bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-500/20 text-white text-sm font-bold rounded-xl py-3.5 sm:py-4 flex items-center justify-center gap-2 sm:gap-3 transition-all duration-200 active:scale-[0.99] disabled:opacity-50 cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-              <span>Ambil Foto & Konfirmasi</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Kartu ringkas Jatah Cuti -->
-        <button type="button" id="leave-mini-card" class="hidden w-full text-left bg-white rounded-2xl border border-slate-100 p-4 shadow-sm flex items-center gap-3 active:scale-[0.99] transition cursor-pointer">
-          <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          </div>
-          <div class="min-w-0 flex-1">
-            <p id="leave-mini-title" class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Sisa Cuti Tahunan</p>
-            <p id="leave-mini-value" class="text-sm sm:text-base font-bold text-slate-800 break-words">-</p>
-          </div>
-          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        </button>
-
-      </section>
-
-      <!-- ================= TAB 2: PENGAJUAN ================= -->
-      <section id="panel-pengajuan" class="hidden space-y-5">
-        <div class="bg-gradient-to-r from-brand-600 to-brand-700 rounded-2xl p-4 sm:p-5 text-white shadow-md flex justify-between items-center">
-          <div>
-            <p class="text-[10px] sm:text-[11px] text-brand-100 font-medium">Informasi Cuti</p>
-            <p class="text-base sm:text-lg font-bold">Formulir Pengajuan Baru</p>
-          </div>
-        </div>
-
-        <!-- Jatah Cuti Tahunan -->
-        <div id="leave-card" class="hidden bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-sm space-y-3">
-          <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-              <h2 id="leave-card-title" class="font-bold text-slate-800 text-sm sm:text-base uppercase tracking-wider">Jatah Cuti Tahunan</h2>
-              <p id="leave-card-subtitle" class="text-[11px] text-slate-500 mt-0.5 break-words"></p>
+              <p class="text-label-sm text-dark-on-surface-variant">Pulang</p>
+              <p id="display-clock-out" class="mt-1 text-label-md tabular-nums">–</p>
             </div>
-            <span id="leave-card-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0"></span>
-          </div>
-          <div id="leave-card-body"></div>
-          <details id="leave-history" class="group border-t border-slate-100 pt-3">
-            <summary class="text-xs font-bold text-brand-600 cursor-pointer list-none flex items-center gap-1.5 select-none">
-              <svg class="w-3.5 h-3.5 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-              <span>Riwayat Cuti Tahun Ini</span>
-            </summary>
-            <div id="leave-history-list" class="mt-3 space-y-2 text-xs"></div>
-          </details>
-        </div>
+      </div>
+      <button type="button" id="btn-start-camera" class="k-btn k-btn-hero" disabled><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#photo-camera"/></svg><span id="start-camera-label">Absen Masuk</span></button>
+      <p id="attendance-done" class="hidden text-center text-body-md text-dark-on-surface-variant">Absen hari ini sudah lengkap.</p>
+    </article>
 
-        <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm">
-          <form id="form-submission" class="space-y-4">
-            <div>
-              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Jenis Pengajuan</label>
-              <select id="sub-type" required class="w-full min-w-0 box-border rounded-xl border border-slate-200 px-3 sm:px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50">
-                <option value="izin">Izin Khusus (Wajib H-3 Hari)</option>
-                <option value="cuti">Cuti Tahunan (Wajib H-3 Hari)</option>
-                <option value="sakit">Izin Sakit (Dapat Menyusul + Surat Dokter)</option>
-              </select>
+    <!-- Ajakan mengaktifkan pengingat -->
+    <div id="banner-push-prompt" class="hidden k-card" style="padding:16px;gap:8px">
+      <div class="flex items-start gap-3">
+        <span class="text-light-primary"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#notifications"/></svg></span>
+        <p class="text-body-md"><strong class="font-semibold">Aktifkan pengingat absen.</strong> HP akan memberi tahu saat jam masuk dan pulang.</p>
+      </div>
+      <div class="flex justify-end gap-gutter-sm">
+        <button type="button" id="btn-dismiss-push" class="min-h-[44px] px-gutter-md text-label-md text-light-on-surface-variant cursor-pointer">Nanti</button>
+        <button type="button" id="btn-allow-push" class="min-h-[44px] px-gutter-md text-label-md text-light-primary cursor-pointer">Aktifkan</button>
+      </div>
+    </div>
 
-              <!-- Info hak cuti: muncul bila belum berhak (diarahkan ke Izin) -->
-              <div id="leave-not-eligible-note" class="hidden mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-[11.5px] leading-relaxed">
-                <span class="font-bold text-slate-800">Cuti Tahunan belum tersedia untuk Anda.</span>
-                Anda belum terdaftar berhak cuti tahunan. Untuk keperluan tidak masuk kerja, silakan gunakan <strong>Izin Khusus</strong>.
-              </div>
-
-              <!-- Dynamic Inline Notice H-3 Rule -->
-              <div id="notice-h3-banner" class="mt-2.5 p-3 rounded-xl bg-amber-50/90 border border-amber-200/90 text-amber-900 text-xs flex items-start gap-2.5 shadow-xs">
-                <div class="w-5 h-5 rounded-lg bg-amber-500/10 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 border border-amber-500/20 font-bold">
-                  !
-                </div>
-                <div class="flex-1 leading-relaxed">
-                  <p class="font-bold text-[11px] text-amber-950 uppercase tracking-wider mb-0.5">Ketentuan Pengajuan Cuti / Izin (H-3)</p>
-                  <p id="notice-h3-text" class="text-[11.5px] text-amber-900">
-                    Pengajuan cuti atau izin operasional wajib diajukan maksimal H-3 sebelum tanggal pelaksanaan, kecuali untuk pengajuan izin sakit yang dapat menyusul dengan lampiran surat dokter.
-                  </p>
-                  <button type="button" id="btn-show-h3-modal" class="text-[11px] font-bold text-amber-700 hover:text-amber-900 underline mt-1 inline-flex items-center gap-1 cursor-pointer">
-                    <span>Lihat Rincian Ketentuan</span>
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              <div class="min-w-0">
-                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Tanggal Mulai</label>
-                <input required type="date" id="sub-start" class="w-full min-w-0 box-border appearance-none rounded-xl border border-slate-200 px-3 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50" />
-              </div>
-              <div class="min-w-0">
-                <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Tanggal Selesai</label>
-                <input required type="date" id="sub-end" class="w-full min-w-0 box-border appearance-none rounded-xl border border-slate-200 px-3 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50" />
-              </div>
-            </div>
-
-            <!-- Pratinjau pemakaian jatah cuti -->
-            <div id="leave-preview" class="hidden p-3 rounded-xl border text-[11.5px] leading-relaxed"></div>
-
-            <div>
-              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Alasan / Keterangan Detail</label>
-              <textarea required id="sub-reason" rows="3" class="w-full min-w-0 box-border rounded-xl border border-slate-200 px-3 sm:px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50" placeholder="Tuliskan alasan pengajuan secara lengkap..."></textarea>
-            </div>
-
-            <!-- Form Input Tambahan Khusus Cuti (Handover / Serah Terima Pekerjaan) -->
-            <div id="wrapper-handover-cuti" class="hidden space-y-3 p-3.5 bg-blue-50/70 border border-blue-200/80 rounded-xl">
-              <p class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                <span>Rencana Serah Terima Pekerjaan (Khusus Cuti)</span>
-              </p>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Rencana Serah Terima Pekerjaan</label>
-                <textarea id="sub-handover-plan" rows="2" class="w-full min-w-0 box-border rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white" placeholder="Jelaskan rincian serah terima tugas/pekerjaan..."></textarea>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Dialihkan Kepada: Nama</label>
-                  <input type="text" id="sub-handover-to-name" class="w-full min-w-0 box-border rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white" placeholder="Nama rekan kerja..." />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Dialihkan Kepada: Jabatan</label>
-                  <input type="text" id="sub-handover-to-position" class="w-full min-w-0 box-border rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white" placeholder="Jabatan rekan kerja..." />
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Bukti File / Surat Dokter (opsional)</label>
-              <input type="file" id="sub-attachment" accept="image/*,.pdf" class="w-full min-w-0 text-xs sm:text-sm text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-600 hover:file:bg-brand-100" />
-            </div>
-
-            <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm rounded-xl py-3.5 sm:py-4 shadow-md shadow-brand-500/20 active:scale-[0.99] transition">
-              Kirim Pengajuan
-            </button>
-          </form>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-sm">
-          <h2 class="font-bold text-slate-800 text-sm sm:text-base uppercase tracking-wider mb-3 sm:mb-4">Riwayat Pengajuan Saya</h2>
-          <div id="submission-list" class="space-y-3 sm:space-y-4 text-sm">Memuat...</div>
-        </div>
-      </section>
-
-      <!-- ================= TAB 3: LEMBUR (OVERTIME) ================= -->
-      <section id="panel-lembur" class="hidden space-y-5">
-        
-        <!-- Header status lembur -->
-        <div class="bg-gradient-to-r from-amber-600 to-amber-700 rounded-2xl p-4 sm:p-5 text-white shadow-md flex justify-between items-center gap-3">
-          <div class="min-w-0">
-            <p class="text-[10px] sm:text-[11px] text-amber-100 font-medium">Presensi Lembur Hari Ini</p>
-            <p class="text-base sm:text-lg font-bold">Absensi Lembur (Overtime)</p>
-          </div>
-          <span id="overtime-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/20 text-white border border-white/30 backdrop-blur-md">
-            Belum Absen Lembur
+    <!-- Jadwal shift: hanya karyawan roster -->
+    <button type="button" id="roster-card" class="hidden k-card" style="padding:16px">
+      <span class="k-row">
+        <span class="flex items-center gap-gutter-md min-w-0">
+          <span class="w-10 h-10 rounded-md bg-light-surface-container-low text-light-primary flex items-center justify-center shrink-0"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#schedule"/></svg></span>
+          <span class="min-w-0">
+            <span class="block text-title-md">Jadwal shift</span>
+            <span id="roster-card-value" class="block text-body-md text-light-on-surface-variant"></span>
           </span>
+        </span>
+        <span class="text-light-on-surface-variant"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#chevron-right"/></svg></span>
+      </span>
+    </button>
+
+    <!-- Sisa cuti -->
+    <button type="button" id="leave-mini-card" class="hidden k-card" style="padding:16px">
+      <span class="k-row">
+        <span class="flex items-center gap-gutter-md min-w-0">
+          <span class="w-10 h-10 rounded-md bg-light-surface-container-low text-light-primary flex items-center justify-center shrink-0"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#calendar-today"/></svg></span>
+          <span class="min-w-0">
+            <span id="leave-mini-title" class="block text-title-md tabular-nums"></span>
+            <span id="leave-mini-value" class="block text-body-md text-light-on-surface-variant tabular-nums"></span>
+          </span>
+        </span>
+        <span class="text-light-on-surface-variant"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#chevron-right"/></svg></span>
+      </span>
+    </button>
+
+    <!-- Pengajuan terakhir -->
+    <article class="k-card" style="gap:4px">
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <h2 class="text-title-md">Pengajuan terakhir</h2>
+        <button type="button" id="btn-all-submissions" class="min-h-[44px] text-label-md text-light-primary cursor-pointer">Lihat semua</button>
+      </header>
+      <div id="recent-submissions" class="divide-y divide-light-outline-variant/50 text-body-md text-light-on-surface-variant">Memuat...</div>
+    </article>
+  </main>
+
+  <!-- ================= PENGAJUAN ================= -->
+  <main id="panel-pengajuan" data-panel class="k-page k-page-nav hidden">
+    <h1 class="font-headline text-headline-md">Pengajuan</h1>
+
+    <article id="leave-card" class="hidden k-card">
+      <div>
+        <p id="leave-card-title" class="text-body-md text-light-on-surface-variant"></p>
+        <p id="leave-card-value" class="mt-1 font-headline text-display-lg-mobile tabular-nums"></p>
+        <p id="leave-card-note" class="mt-1 text-body-md text-light-on-surface-variant"></p>
+      </div>
+      <div id="leave-card-stats" class="grid grid-cols-3 gap-gutter-sm pt-gutter-md border-t border-light-outline-variant/50"></div>
+      <div id="leave-adjustments" class="hidden pt-gutter-md border-t border-light-outline-variant/50 text-body-md space-y-2"></div>
+    </article>
+
+    <button type="button" id="btn-new-submission" class="k-btn k-btn-primary"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#add"/></svg> Buat Pengajuan</button>
+
+    <article class="k-card" style="gap:4px">
+      <h2 class="text-title-md">Pengajuan saya</h2>
+      <div id="submission-list" class="divide-y divide-light-outline-variant/50 text-body-md text-light-on-surface-variant">Memuat...</div>
+    </article>
+  </main>
+
+  <!-- ================= BUAT PENGAJUAN ================= -->
+  <main id="view-buat-pengajuan" data-view class="k-page hidden">
+      <header class="flex items-center gap-gutter-md">
+        <button type="button" data-kembali class="k-round" aria-label="Kembali"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#arrow-back"/></svg></button>
+        <h1 class="font-headline text-headline-md">Buat Pengajuan</h1>
+      </header>
+
+    <form id="form-submission" class="flex flex-col gap-gutter-md">
+      <article class="k-card">
+        <div class="grid grid-cols-3 gap-gutter-sm" role="radiogroup" aria-label="Jenis pengajuan">
+          <button type="button" role="radio" data-jenis="izin" aria-checked="true" class="k-seg">Izin</button>
+          <button type="button" role="radio" data-jenis="cuti" aria-checked="false" class="k-seg"><svg id="cuti-gembok" class="k-ikon !w-4 !h-4 hidden" aria-hidden="true"><use href="/icons/ikon.svg#lock"/></svg>Cuti</button>
+          <button type="button" role="radio" data-jenis="sakit" aria-checked="false" class="k-seg">Sakit</button>
+        </div>
+        <input type="hidden" id="sub-type" value="izin" />
+        <p id="sub-type-note" class="text-body-md text-light-on-surface-variant"></p>
+
+        <div class="k-dates">
+          <div class="min-w-0 k-date">
+            <label for="sub-start" class="k-label">Mulai</label>
+            <input required type="date" id="sub-start" class="k-input" />
+          </div>
+          <div class="min-w-0 k-date">
+            <label for="sub-end" class="k-label">Selesai</label>
+            <input required type="date" id="sub-end" class="k-input" />
+          </div>
         </div>
 
-        <!-- Overtime Attendance Summary Card (Jam Masuk / Out / Durasi) -->
-        <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm grid grid-cols-3 gap-2 text-center">
-          <div class="bg-amber-50/50 p-2.5 rounded-xl border border-amber-100">
-            <p class="text-[10px] text-slate-400 font-medium uppercase">Masuk Lembur</p>
-            <p id="display-overtime-clock-in" class="text-xs sm:text-sm font-extrabold text-amber-700 mt-0.5">-</p>
-          </div>
-          <div class="bg-amber-50/50 p-2.5 rounded-xl border border-amber-100">
-            <p class="text-[10px] text-slate-400 font-medium uppercase">Pulang Lembur</p>
-            <p id="display-overtime-clock-out" class="text-xs sm:text-sm font-extrabold text-amber-700 mt-0.5">-</p>
-          </div>
-          <div class="bg-amber-50/50 p-2.5 rounded-xl border border-amber-100">
-            <p class="text-[10px] text-slate-400 font-medium uppercase">Durasi Lembur</p>
-            <p id="display-overtime-duration" class="text-xs sm:text-sm font-extrabold text-amber-700 mt-0.5">-</p>
-          </div>
+        <div id="leave-preview" class="hidden rounded-lg border p-gutter-md text-body-md tabular-nums"></div>
+
+        <div>
+          <label for="sub-reason" class="k-label">Alasan</label>
+          <textarea required id="sub-reason" rows="2" class="k-input"></textarea>
         </div>
+      </article>
 
-        <!-- Overtime Camera & GPS Attendance Card -->
-        <div class="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-            <h2 id="overtime-camera-title" class="font-bold text-slate-800 text-sm sm:text-base min-w-0">Clock In Lembur</h2>
-            <span class="text-xs font-semibold text-amber-600 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap">
-              Kamera & GPS Aktif
-            </span>
-          </div>
-
-          <!-- Camera preview box -->
-          <div class="relative w-full aspect-[4/3] bg-slate-950 rounded-2xl overflow-hidden shadow-inner flex items-center justify-center border border-slate-800">
-            <video id="overtime-camera-preview" autoplay playsinline muted class="w-full h-full object-cover"></video>
-            <div id="overtime-camera-placeholder" class="absolute inset-0 bg-slate-900/90 backdrop-blur-xs flex flex-col items-center justify-center text-center p-4">
-              <div class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center text-slate-500 mb-2">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h0.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3" stroke-width="2"/></svg>
-              </div>
-              <p class="text-xs text-slate-300 font-medium">Tekan tombol di bawah untuk mengaktifkan kamera presensi lembur</p>
-            </div>
-          </div>
-
-          <!-- GPS Location status -->
-          <div class="flex items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs">
-            <div id="overtime-gps-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></div>
-            <span id="overtime-gps-text" class="text-slate-600 font-medium truncate">Lokasi GPS belum dikunci</span>
-          </div>
-
-          <!-- Keterangan Tugas Lembur (Ngerjain Apa) -->
-          <div id="wrapper-overtime-task-reason">
-            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
-              Keterangan Tugas Lembur (Aktivitas Pekerjaan) <span class="text-rose-500">*</span>
-            </label>
-            <textarea id="overtime-task-reason" rows="2" placeholder="Contoh: Perbaikan bug backend, audit laporan bulanan, dll." class="w-full min-w-0 box-border rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50"></textarea>
-          </div>
-
-          <!-- Upload Berkas Bukti Hasil Kerja Lembur (Hanya saat Clock Out) -->
-          <div id="wrapper-overtime-work-attachment" class="hidden">
-            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
-              Unggah Berkas / Bukti Hasil Kerja Lembur <span class="text-rose-500">*</span>
-            </label>
-            <div class="relative border-2 border-dashed border-amber-300 bg-amber-50/50 hover:bg-amber-50/80 rounded-2xl p-4 text-center transition cursor-pointer">
-              <input type="file" id="overtime-work-attachment" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.zip,.rar,.txt" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-              <div class="flex flex-col items-center justify-center gap-1.5 pointer-events-none">
-                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                </div>
-                <span id="overtime-file-label" class="text-xs font-bold text-amber-900">Pilih Berkas Hasil Kerja</span>
-                <span class="text-[11px] text-amber-700">Format PDF, Foto (PNG/JPG), Word, Excel, atau ZIP (Maks. 15MB)</span>
-              </div>
-            </div>
-            <div id="overtime-file-info" class="hidden mt-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">
-              <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-              <span id="overtime-file-name" class="truncate"></span>
-            </div>
-          </div>
-
-          <!-- Catatan Presensi Lembur -->
+      <article id="wrapper-handover-cuti" class="hidden k-card">
+        <h2 class="text-title-md">Serah terima pekerjaan</h2>
           <div>
-            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Catatan Presensi Lembur</label>
-            <input type="text" id="overtime-attendance-note" placeholder="Catatan opsional..." class="w-full min-w-0 box-border rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50/50" />
+            <label for="sub-handover-to-name" class="k-label">Dialihkan kepada</label>
+            <input type="text" id="sub-handover-to-name" class="k-input" placeholder="Nama rekan kerja" />
           </div>
+          <div>
+            <label for="sub-handover-to-position" class="k-label">Jabatan</label>
+            <input type="text" id="sub-handover-to-position" class="k-input" placeholder="Jabatan rekan kerja" />
+          </div>
+          <div>
+            <label for="sub-handover-plan" class="k-label">Rincian pekerjaan</label>
+            <textarea id="sub-handover-plan" rows="2" class="k-input" placeholder="Tugas yang diserahkan"></textarea>
+          </div>
+      </article>
 
-          <!-- Action Buttons -->
-          <div class="grid grid-cols-2 gap-3 pt-1">
-            <button id="btn-start-overtime-camera" class="col-span-2 bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold rounded-xl py-3.5 shadow-md shadow-amber-500/20 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h0.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3" stroke-width="2"/></svg>
-              <span>Mulai Absen Masuk Lembur</span>
-            </button>
-            <button id="btn-capture-overtime" disabled class="hidden col-span-2 bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold rounded-xl py-3.5 shadow-md shadow-amber-500/20 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-              <span>Konfirmasi Absen Lembur</span>
-            </button>
-          </div>
+      <label class="relative k-card cursor-pointer" style="padding:16px 24px">
+        <input type="file" id="sub-attachment" accept="image/*,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+        <span class="flex items-center gap-gutter-sm min-w-0 text-light-primary">
+          <svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#attach-file"/></svg>
+          <span id="sub-attachment-label" class="text-label-md truncate">Tambah lampiran</span>
+          <span id="sub-attachment-hint" class="text-body-md text-light-on-surface-variant shrink-0">opsional</span>
+        </span>
+      </label>
+
+      <button type="submit" class="k-btn k-btn-primary">Kirim Pengajuan</button>
+    </form>
+  </main>
+
+  <!-- ================= LEMBUR ================= -->
+  <main id="panel-lembur" data-panel class="k-page k-page-nav hidden">
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <h1 class="font-headline text-headline-md">Lembur</h1>
+      <span id="overtime-status-badge" class="k-badge k-badge-idle">Memuat</span>
+    </header>
+
+    <article class="k-card">
+      <p id="overtime-date" class="text-body-md text-light-on-surface-variant"></p>
+      <div class="grid grid-cols-3 gap-gutter-sm">
+            <div class="min-w-0">
+              <p class="text-label-sm text-light-on-surface-variant">Masuk</p>
+              <p id="display-overtime-clock-in" class="mt-1 text-title-md tabular-nums">–</p>
+            </div>
+            <div class="min-w-0">
+              <p class="text-label-sm text-light-on-surface-variant">Pulang</p>
+              <p id="display-overtime-clock-out" class="mt-1 text-title-md tabular-nums">–</p>
+            </div>
+            <div class="min-w-0">
+              <p class="text-label-sm text-light-on-surface-variant">Durasi</p>
+              <p id="display-overtime-duration" class="mt-1 text-title-md text-light-primary tabular-nums">–</p>
+            </div>
+      </div>
+    </article>
+
+    <article class="k-card">
+      <div>
+        <h2 id="overtime-camera-title" class="text-title-md">Mulai lembur</h2>
+        <p id="overtime-task-text" class="hidden mt-1 text-body-md text-light-on-surface-variant break-words"></p>
+        <p id="overtime-review-note" class="hidden mt-1 text-body-md text-light-on-surface-variant break-words"></p>
+      </div>
+
+      <div id="overtime-form" class="flex flex-col gap-gutter-md">
+        <div id="wrapper-overtime-task-reason">
+          <label for="overtime-task-reason" class="k-label">Tugas yang dikerjakan</label>
+          <textarea id="overtime-task-reason" rows="3" class="k-input" placeholder="Contoh: audit laporan bulanan"></textarea>
         </div>
 
-      </section>
-
-      <!-- ================= TAB 4: PROFIL ================= -->
-      <section id="panel-profil" class="hidden space-y-5">
-        <!-- Kartu 1: Biodata Profil -->
-        <div class="bg-white rounded-2xl border border-slate-100 p-5 sm:p-6 shadow-sm">
-          <h2 class="font-bold text-slate-800 text-sm sm:text-base mb-4 sm:mb-5 pb-2 sm:pb-3 border-b border-slate-100">Profil Karyawan</h2>
-          
-          <form id="form-profile" class="space-y-4">
-            <div>
-              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Nama Lengkap</label>
-              <input required type="text" id="profile-name" value="" class="w-full rounded-xl border border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50" />
-            </div>
-
-            <div>
-              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Jabatan</label>
-              <input required type="text" id="profile-position" value="" class="w-full rounded-xl border border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50" />
-            </div>
-
-            <div>
-              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Divisi / Departemen</label>
-              <input required type="text" id="profile-division" value="" class="w-full rounded-xl border border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50" />
-            </div>
-
-            <div>
-              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Nomor WhatsApp</label>
-              <input required type="tel" id="profile-whatsapp" value="" placeholder="08xxxxxxxxxx" class="w-full rounded-xl border border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50" />
-            </div>
-
-            <div>
-              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">Alamat Tempat Tinggal</label>
-              <textarea required id="profile-address" rows="3" class="w-full rounded-xl border border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50" placeholder="Tuliskan alamat lengkap..."></textarea>
-            </div>
-
-            <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm rounded-xl py-3.5 shadow-md shadow-brand-500/20 active:scale-[0.99] transition cursor-pointer">
-              Simpan Biodata
-            </button>
-          </form>
+        <div id="wrapper-overtime-work-attachment" class="hidden">
+          <p class="k-label">Bukti hasil kerja, wajib</p>
+          <label class="relative rounded-lg border-2 border-dashed border-light-primary/60 bg-light-surface-container-low p-gutter-lg flex flex-col items-center gap-1 text-center text-light-primary cursor-pointer">
+            <input type="file" id="overtime-work-attachment" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.zip,.rar,.txt" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+            <svg class="k-ikon !w-6 !h-6" aria-hidden="true"><use href="/icons/ikon.svg#attach-file"/></svg>
+            <span id="overtime-file-label" class="text-label-lg">Pilih berkas</span>
+            <span class="text-label-sm text-light-on-surface-variant">Foto, PDF, Word, Excel, atau ZIP, maks. 10 MB</span>
+          </label>
+          <p id="overtime-file-info" class="hidden mt-2 flex items-center gap-gutter-sm text-body-md text-light-on-success-container"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#check-circle"/></svg><span id="overtime-file-name" class="truncate"></span></p>
         </div>
 
-        <!-- Kartu 2: Keamanan Akun & Kata Sandi -->
-        <div class="bg-white rounded-2xl border border-slate-100 p-5 sm:p-6 shadow-sm space-y-5">
-          <div class="flex items-center gap-2 pb-2 sm:pb-3 border-b border-slate-100">
-            <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-            </div>
-            <div>
-              <h2 class="font-bold text-slate-800 text-sm sm:text-base">Keamanan & Kata Sandi</h2>
-              <p class="text-[11px] text-slate-400">Lihat kata sandi akun saat ini atau ubah ke kata sandi baru</p>
-            </div>
+          <div>
+            <label for="overtime-attendance-note" class="k-label">Catatan, bila perlu</label>
+            <input type="text" id="overtime-attendance-note" class="k-input" placeholder="Tulis catatan" />
           </div>
 
-          <!-- Seksi Kata Sandi Saat Ini -->
-          <div class="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 space-y-2">
-            <label class="block text-xs font-bold text-slate-600">Kata Sandi Akun Saat Ini</label>
-            <div class="flex items-center gap-2">
-              <div class="relative flex-1">
-                <input type="password" id="current-password-display" readonly value="••••••••"
-                  class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm font-mono font-bold bg-white text-slate-800 select-all focus:outline-none tracking-wider" />
-              </div>
-              <!-- Tombol Mata 👁️ -->
-              <button type="button" id="btn-toggle-current-pass" class="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-brand-600 shadow-xs transition-colors cursor-pointer" title="Lihat/Sembunyikan Kata Sandi">
-                <svg class="w-5 h-5 icon-eye" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                <svg class="w-5 h-5 icon-eye-off hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
-              </button>
-              <!-- Tombol Copy 📋 -->
-              <button type="button" id="btn-copy-current-pass" class="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-emerald-600 shadow-xs transition-colors cursor-pointer" title="Salin Kata Sandi">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-              </button>
-            </div>
-            <p id="current-pass-hint" class="text-[11px] text-slate-400">Tekan ikon mata untuk melihat atau tombol salin untuk mencatat kata sandi.</p>
+        <button type="button" id="btn-start-overtime-camera" class="k-btn k-btn-primary" disabled><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#photo-camera"/></svg><span id="start-overtime-label">Absen Masuk Lembur</span></button>
+        <p id="overtime-hint" class="text-body-md text-light-on-surface-variant">Saat pulang, siapkan berkas atau foto hasil kerja.</p>
+      </div>
+    </article>
+  </main>
+
+  <!-- ================= KAMERA (absen & lembur) ================= -->
+  <main id="view-kamera" data-view class="k-page hidden" style="padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px))">
+    <header class="flex items-center gap-gutter-md">
+      <button type="button" data-kembali class="k-round" aria-label="Tutup kamera"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#close"/></svg></button>
+      <h1 id="camera-title" class="font-headline text-headline-md">Absen Masuk</h1>
+    </header>
+
+    <section aria-label="Pratinjau kamera" class="relative flex-1 min-h-[300px] rounded-xl bg-light-surface-container-high border border-light-outline-variant/70 overflow-hidden shadow-sm">
+      <video id="camera-preview" class="absolute inset-0 w-full h-full object-cover" autoplay playsinline muted></video>
+      <p id="camera-placeholder" class="absolute inset-0 flex items-center justify-center text-center p-gutter-lg text-body-md text-light-on-surface-variant">Membuka kamera...</p>
+      <div id="gps-status" class="k-badge absolute bottom-4 left-4 bg-white border border-light-outline-variant/60 shadow-sm text-light-on-surface-variant">
+        <svg class="k-ikon !w-4 !h-4" aria-hidden="true"><use href="/icons/ikon.svg#location-on"/></svg><span id="gps-text">Mencari lokasi</span>
+      </div>
+    </section>
+
+    <article class="k-card" style="gap:12px">
+      <div class="flex items-baseline justify-between gap-gutter-sm">
+        <p id="camera-clock" class="font-headline text-headline-lg-mobile tabular-nums">--.--.--</p>
+        <p id="camera-work-hours" class="text-body-md text-light-on-surface-variant tabular-nums"></p>
+      </div>
+      <div id="note-wrapper">
+        <label for="attendance-note" class="k-label">Catatan, bila perlu</label>
+        <input type="text" id="attendance-note" class="k-input" placeholder="Tulis catatan" />
+      </div>
+      <button type="button" id="btn-capture" class="k-btn k-btn-primary" disabled><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#photo-camera"/></svg><span id="capture-label">Ambil Foto dan Kirim</span></button>
+    </article>
+  </main>
+
+  <!-- ================= PROFIL ================= -->
+  <main id="panel-profil" data-panel class="k-page k-page-nav hidden">
+    <h1 class="font-headline text-headline-md">Profil</h1>
+
+    <article class="k-card">
+      <h2 id="profile-name-text" class="font-headline text-headline-md break-words"></h2>
+      <dl class="divide-y divide-light-outline-variant/50">
+        <div class="flex items-center justify-between gap-gutter-md pb-3"><dt class="text-body-md text-light-on-surface-variant">Jabatan</dt><dd id="profile-position-text" class="text-label-md text-right break-words min-w-0"></dd></div>
+        <div class="flex items-center justify-between gap-gutter-md py-3"><dt class="text-body-md text-light-on-surface-variant">Divisi</dt><dd id="profile-division-text" class="text-label-md text-right break-words min-w-0"></dd></div>
+        <div class="flex items-center justify-between gap-gutter-md pt-3"><dt class="text-body-md text-light-on-surface-variant">Email</dt><dd id="profile-email-text" class="text-label-md text-right break-all min-w-0"></dd></div>
+      </dl>
+    </article>
+
+    <article class="k-card" style="padding-top:0;padding-bottom:0;gap:0">
+      <button type="button" data-buka="kontak" class="k-row py-gutter-md">
+        <span class="flex items-center gap-gutter-md text-label-lg"><span class="text-light-primary"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#person"/></svg></span>Kontak dan alamat</span>
+        <span class="flex items-center gap-1 text-body-md text-light-on-surface-variant">Ubah <svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#chevron-right"/></svg></span>
+      </button>
+      <button type="button" data-buka="sandi" class="k-row py-gutter-md border-t border-light-outline-variant/50">
+        <span class="flex items-center gap-gutter-md text-label-lg"><span class="text-light-primary"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#lock"/></svg></span>Kata sandi</span>
+        <span class="flex items-center gap-1 text-body-md text-light-on-surface-variant">Ubah <svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#chevron-right"/></svg></span>
+      </button>
+    </article>
+
+    <a href="https://wa.me/6285924518195" target="_blank" rel="noopener noreferrer" class="k-card" style="padding:16px 24px">
+      <span class="k-row">
+        <span class="flex items-center gap-gutter-md text-label-lg"><span class="text-light-primary"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#call"/></svg></span>Bantuan</span>
+        <span class="flex items-center gap-1 text-body-md text-light-on-surface-variant tabular-nums">0859-2451-8195 <svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#chevron-right"/></svg></span>
+      </span>
+    </a>
+
+    <button type="button" id="btn-logout" class="k-btn k-btn-danger"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#logout"/></svg> Keluar</button>
+  </main>
+
+  <!-- ================= KONTAK DAN ALAMAT ================= -->
+  <main id="view-kontak" data-view class="k-page hidden">
+      <header class="flex items-center gap-gutter-md">
+        <button type="button" data-kembali class="k-round" aria-label="Kembali"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#arrow-back"/></svg></button>
+        <h1 class="font-headline text-headline-md">Kontak dan Alamat</h1>
+      </header>
+
+    <form id="form-profile" class="k-card">
+          <div>
+            <label for="profile-name" class="k-label">Nama lengkap</label>
+            <input type="text" id="profile-name" class="k-input" placeholder="" required autocomplete="name" />
           </div>
-
-          <!-- Form Ubah Kata Sandi -->
-          <form id="form-change-password" class="space-y-3.5 pt-1">
-            <h3 class="text-xs font-bold text-slate-700">Form Ubah Kata Sandi Baru</h3>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Sandi Baru</label>
-              <input required type="password" id="input-new-password" placeholder="Minimal 6 karakter"
-                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Konfirmasi Kata Sandi Baru</label>
-              <input required type="password" id="input-confirm-password" placeholder="Ketik ulang kata sandi baru"
-                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50" />
-            </div>
-
-            <button type="submit" id="btn-save-password"
-              class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm rounded-xl py-3 shadow-sm active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer">
-              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-              <span>Perbarui Kata Sandi Saya</span>
-            </button>
-          </form>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- Modal Pop-up Ketentuan Pengajuan H-3 -->
-    <div id="modal-h3-info" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4">
-      <div class="relative w-full max-w-md bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-100 flex flex-col animate-in fade-in zoom-in-95 duration-200">
-        
-        <!-- Header -->
-        <div class="p-5 pb-3.5 flex items-center gap-3 border-b border-slate-100 bg-amber-50/60">
-          <div class="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0 border border-amber-500/20 font-black">
-            <svg class="w-5 h-5 stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+          <div>
+            <label for="profile-whatsapp" class="k-label">Nomor WhatsApp</label>
+            <input type="tel" id="profile-whatsapp" class="k-input" placeholder="08xxxxxxxxxx" required autocomplete="tel" />
           </div>
-          <div class="flex-1 min-w-0">
-            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug">Pengajuan Cuti / Izin (H-3)</h3>
-            <p class="text-[11px] text-amber-700 font-medium">Ketentuan Operasional Manajemen</p>
+          <div>
+            <label for="profile-address" class="k-label">Alamat tempat tinggal</label>
+            <textarea required id="profile-address" rows="3" class="k-input"></textarea>
           </div>
-          <button type="button" id="btn-close-h3-info-x" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      <p class="text-body-md text-light-on-surface-variant">Jabatan dan divisi hanya bisa diubah oleh admin.</p>
+      <button type="submit" class="k-btn k-btn-primary">Simpan</button>
+    </form>
+  </main>
+
+  <!-- ================= KATA SANDI ================= -->
+  <main id="view-sandi" data-view class="k-page hidden">
+      <header class="flex items-center gap-gutter-md">
+        <button type="button" data-kembali class="k-round" aria-label="Kembali"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#arrow-back"/></svg></button>
+        <h1 class="font-headline text-headline-md">Kata Sandi</h1>
+      </header>
+
+    <article class="k-card">
+      <div>
+        <label for="current-password-display" class="k-label">Kata sandi saat ini</label>
+        <div class="flex items-center gap-gutter-sm">
+          <input type="password" id="current-password-display" readonly value="••••••••" class="k-input" />
+          <button type="button" id="btn-toggle-current-pass" class="k-round" aria-label="Lihat kata sandi">
+            <span class="icon-eye"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#visibility"/></svg></span><span class="icon-eye-off hidden"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#visibility-off"/></svg></span>
           </button>
-        </div>
-
-        <!-- Body -->
-        <div class="p-5 space-y-3.5 text-xs text-slate-600 leading-relaxed">
-          <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-amber-950 space-y-1.5">
-            <p class="font-black text-xs text-amber-900 flex items-center gap-1.5">
-              <span>📅</span> Wajib Diajukan Maksimal H-3 Hari
-            </p>
-            <p class="text-[11.5px] leading-relaxed text-amber-900">
-              Pengajuan <strong>cuti atau izin operasional wajib diajukan maksimal H-3 sebelum tanggal pelaksanaan</strong>, untuk memastikan koordinasi jadwal kerja tim dan serah terima pekerjaan berjalan lancar.
-            </p>
-          </div>
-
-          <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 text-emerald-950 space-y-1.5">
-            <p class="font-black text-xs text-emerald-900 flex items-center gap-1.5">
-              <span>🏥</span> Pengecualian Izin Sakit
-            </p>
-            <p class="text-[11.5px] leading-relaxed text-emerald-900">
-              Kecuali untuk <strong>pengajuan izin sakit</strong> yang dapat menyusul dengan kewajiban melampirkan foto <strong>Surat Keterangan Dokter</strong> asli pada kolom bukti file.
-            </p>
-          </div>
-        </div>
-
-        <!-- Footer -->
-        <div class="p-4 pt-2 bg-slate-50 border-t border-slate-100">
-          <button type="button" id="btn-close-h3-info" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-brand-500/20 active:scale-[0.98] transition cursor-pointer">
-            Saya Mengerti & Lanjutkan Pengajuan
-          </button>
+          <button type="button" id="btn-copy-current-pass" class="k-round" aria-label="Salin kata sandi"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#content-copy"/></svg></button>
         </div>
       </div>
-    </div>
-
-    <!-- Modal: Kalender Jadwal Roster Shift Saya -->
-    <div id="modal-my-roster" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[88vh] animate-in slide-in-from-bottom sm:zoom-in-95 duration-200">
-        <!-- Header Modal -->
-        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50/80">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-200/60 shadow-2xs">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            </div>
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-900 leading-snug">Jadwal Roster Shift Saya</h3>
-              <p class="text-[11px] text-slate-500" id="roster-employee-profile-shift">Memuat...</p>
-            </div>
+    </article>
+    <form id="form-change-password" class="k-card">
+      <h2 class="text-title-md">Ganti kata sandi</h2>
+          <div>
+            <label for="input-new-password" class="k-label">Kata sandi baru</label>
+            <input required type="password" id="input-new-password" class="k-input" placeholder="Minimal 6 karakter" minlength="6" autocomplete="new-password" />
           </div>
-          <button type="button" id="btn-close-my-roster" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer" title="Tutup">
-            <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <!-- Filter Bulan -->
-        <div class="p-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-3">
-          <label class="text-xs font-bold text-slate-600">Pilih Bulan:</label>
-          <input type="month" id="my-roster-month-input" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-xs font-bold focus:ring-2 focus:ring-indigo-500/20 outline-none">
-        </div>
-
-        <!-- Body: List Hari & Shift -->
-        <div id="my-roster-content" class="p-4 overflow-y-auto flex-1 space-y-2 custom-scrollbar min-h-[220px]">
-          <div class="p-8 text-center text-slate-400 text-xs">Memuat jadwal shift...</div>
-        </div>
-
-        <!-- Shift Legend Footer -->
-        <div class="px-4 py-3 border-t border-slate-100 bg-slate-50 text-[11px] text-slate-500 space-y-1">
-          <span class="font-bold text-slate-700 uppercase tracking-wider block text-[10px]">Panduan Kode Shift:</span>
-          <div class="flex flex-wrap gap-1.5 font-bold">
-            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">P = Pagi (06-15)</span>
-            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">S = Siang (13-22)</span>
-            <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">VK = Kantor (08-17)</span>
-            <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800">R = Sore (14-23)</span>
-            <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800">L = Libur (OFF)</span>
+          <div>
+            <label for="input-confirm-password" class="k-label">Ulangi kata sandi baru</label>
+            <input required type="password" id="input-confirm-password" class="k-input" placeholder="" minlength="6" autocomplete="new-password" />
           </div>
-        </div>
+      <button type="submit" id="btn-save-password" class="k-btn k-btn-primary">Simpan Kata Sandi</button>
+    </form>
+  </main>
+
+  <!-- ================= JADWAL SHIFT (roster) ================= -->
+  <main id="view-roster" data-view class="k-page hidden">
+      <header class="flex items-center gap-gutter-md">
+        <button type="button" data-kembali class="k-round" aria-label="Kembali"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#arrow-back"/></svg></button>
+        <h1 class="font-headline text-headline-md">Jadwal Shift</h1>
+      </header>
+
+    <article class="k-card" style="gap:12px">
+      <div>
+        <label for="my-roster-month-input" class="k-label">Bulan</label>
+        <input type="month" id="my-roster-month-input" class="k-input" />
       </div>
-    </div>
+      <div id="my-roster-content" class="divide-y divide-light-outline-variant/50 text-body-md text-light-on-surface-variant">Memuat...</div>
+    </article>
+  </main>
 
-    <!-- Modal: Pratinjau Pop-up Lampiran Dokumen / Foto Pengajuan -->
-    <div id="modal-attachment-viewer" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-      <div class="relative w-full max-w-lg bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
-        <!-- Header Modal dengan Tombol 'X' yang Jelas & Mencolok -->
-        <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50/80">
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="w-7 h-7 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
-            </div>
-            <h3 id="attachment-modal-title" class="text-xs sm:text-sm font-bold text-slate-800 truncate">Lampiran Dokumen</h3>
-          </div>
-          <!-- Tombol 'X' Penutup Pop-up -->
-          <button type="button" id="btn-close-attachment-modal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer" title="Tutup">
-            <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <!-- Body Pratinjau File -->
-        <div id="attachment-modal-body" class="p-4 overflow-y-auto flex-1 flex flex-col items-center justify-center min-h-[220px] bg-slate-100/50">
-          <!-- Diisi via JS: gambar atau dokumen -->
-        </div>
-
-        <!-- Footer dengan Tombol Download -->
-        <div class="px-5 py-3 border-t border-slate-100 bg-white flex items-center justify-between gap-2">
-          <a id="attachment-modal-download" href="#" target="_blank" download class="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1.5 py-1.5 px-3 rounded-xl hover:bg-brand-50 transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            <span>Unduh File Asli</span>
-          </a>
-          <button type="button" onclick="document.getElementById('btn-close-attachment-modal').click()" class="text-xs font-semibold px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer">
-            Tutup
-          </button>
-        </div>
+  <!-- ================= PRATINJAU LAMPIRAN ================= -->
+  <div id="modal-attachment-viewer" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center">
+    <div role="dialog" aria-modal="true" aria-labelledby="attachment-modal-title" class="w-full max-w-md max-h-[92vh] bg-white rounded-t-xl sm:rounded-xl p-gutter-lg flex flex-col gap-gutter-md" style="padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px))">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <h2 id="attachment-modal-title" class="text-title-md min-w-0 truncate">Lampiran</h2>
+        <button type="button" id="btn-close-attachment-modal" class="k-round" aria-label="Tutup"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#close"/></svg></button>
       </div>
+      <div id="attachment-modal-body" class="min-h-[200px] overflow-y-auto flex flex-col items-center justify-center rounded-lg bg-light-surface-container-low"></div>
+      <a id="attachment-modal-download" href="#" target="_blank" download class="k-btn k-btn-outline"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#download"/></svg> Unduh</a>
     </div>
-
-    <!-- Floating Glass Dock Bottom Navigation Bar (4 Menu) -->
-    <div class="fixed left-0 right-0 z-30 flex justify-center px-3 pointer-events-none" style="bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));">
-      <nav class="glass-dock pointer-events-auto w-full max-w-[420px] sm:max-w-[460px] rounded-[1.75rem] p-1.5 grid grid-cols-4 gap-1">
-        <button data-nav="beranda" class="nav-btn active min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-2xl text-brand-600 font-semibold text-[11px] leading-tight">
-          <svg class="w-5 h-5 shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 00-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          <span class="block max-w-full truncate">Beranda</span>
-        </button>
-
-        <button data-nav="pengajuan" class="nav-btn min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-2xl text-slate-500 hover:text-slate-800 font-semibold text-[11px] leading-tight">
-          <svg class="w-5 h-5 shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          <span class="block max-w-full truncate">Pengajuan</span>
-        </button>
-
-        <button data-nav="lembur" class="nav-btn min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-2xl text-slate-500 hover:text-slate-800 font-semibold text-[11px] leading-tight">
-          <svg class="w-5 h-5 shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-          <span class="block max-w-full truncate">Lembur</span>
-        </button>
-
-        <button data-nav="profil" class="nav-btn min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-2xl text-slate-500 hover:text-slate-800 font-semibold text-[11px] leading-tight">
-          <svg class="w-5 h-5 shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-          <span class="block max-w-full truncate">Profil</span>
-        </button>
-      </nav>
-    </div>
-
   </div>
+
+  <nav id="bottom-nav" class="k-nav" aria-label="Menu utama">
+    <button type="button" data-nav="beranda" class="nav-btn active"><svg class="k-ikon k-ikon-garis" aria-hidden="true"><use href="/icons/ikon.svg#home"/></svg><svg class="k-ikon k-ikon-isi" aria-hidden="true"><use href="/icons/ikon.svg#home-isi"/></svg><span>Beranda</span></button>
+    <button type="button" data-nav="pengajuan" class="nav-btn"><svg class="k-ikon k-ikon-garis" aria-hidden="true"><use href="/icons/ikon.svg#description"/></svg><svg class="k-ikon k-ikon-isi" aria-hidden="true"><use href="/icons/ikon.svg#description-isi"/></svg><span>Pengajuan</span></button>
+    <button type="button" data-nav="lembur" class="nav-btn"><svg class="k-ikon k-ikon-garis" aria-hidden="true"><use href="/icons/ikon.svg#bolt"/></svg><svg class="k-ikon k-ikon-isi" aria-hidden="true"><use href="/icons/ikon.svg#bolt-isi"/></svg><span>Lembur</span></button>
+    <button type="button" data-nav="profil" class="nav-btn"><svg class="k-ikon k-ikon-garis" aria-hidden="true"><use href="/icons/ikon.svg#person"/></svg><svg class="k-ikon k-ikon-isi" aria-hidden="true"><use href="/icons/ikon.svg#person-isi"/></svg><span>Profil</span></button>
+  </nav>
 
   <script type="module" src="/js/pwa-register.js"></script>
   <script type="module" src="/js/pull-to-refresh.js"></script>

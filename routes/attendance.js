@@ -88,11 +88,20 @@ router.get('/today', requireAuth, requireRole('employee'), requireActiveAccount,
       }
     }
 
+    // Jam kerja yang ditampilkan ke karyawan (tanpa shift = jam bawaan yang sama dengan absen masuk)
+    const workSource = schedule || userShift || {};
+    const workHours = {
+      start_time: workSource.start_time || '08:00:00',
+      end_time: workSource.end_time || '17:00:00',
+      is_day_off: Boolean(schedule && schedule.is_day_off)
+    };
+
     res.json({
       success: true,
       attendance: rows[0] || null,
       is_roster_employee: isRosterEmployee,
-      schedule
+      schedule,
+      work_hours: workHours
     });
   } catch (err) {
     console.error(err);
@@ -159,7 +168,7 @@ router.post(
       const date = todayStr();
 
       if (!req.file) {
-        return res.status(400).json({ success: false, message: 'Foto Clock In wajib diambil.' });
+        return res.status(400).json({ success: false, message: 'Foto absen masuk wajib diambil.' });
       }
       if (!latitude || !longitude) {
         return res.status(400).json({ success: false, message: 'Lokasi GPS wajib aktif dan terkunci.' });
@@ -170,7 +179,7 @@ router.post(
         [userId, date]
       );
       if (existing.length > 0 && existing[0].clock_in_time) {
-        return res.status(409).json({ success: false, message: 'Anda sudah melakukan Clock In hari ini.' });
+        return res.status(409).json({ success: false, message: 'Anda sudah absen masuk hari ini.' });
       }
 
       const now = new Date();
@@ -301,13 +310,13 @@ router.post(
       res.json({
         success: true,
         message: status === 'late'
-          ? `Clock In berhasil. Anda terlambat ${secondsToHMS(lateSeconds)}.`
-          : 'Clock In berhasil. Anda tepat waktu.',
+          ? `Absen masuk berhasil. Anda terlambat ${secondsToHMS(lateSeconds)}.`
+          : 'Absen masuk berhasil. Anda tepat waktu.',
         late_duration_hms: secondsToHMS(lateSeconds)
       });
     } catch (err) {
       console.error(err);
-      res.status(500).json({ success: false, message: 'Gagal melakukan Clock In.' });
+      res.status(500).json({ success: false, message: 'Gagal melakukan absen masuk.' });
     }
   }
 );
@@ -329,7 +338,7 @@ router.post(
       const date = todayStr();
 
       if (!req.file) {
-        return res.status(400).json({ success: false, message: 'Foto Clock Out wajib diambil.' });
+        return res.status(400).json({ success: false, message: 'Foto absen pulang wajib diambil.' });
       }
       if (!latitude || !longitude) {
         return res.status(400).json({ success: false, message: 'Lokasi GPS wajib aktif dan terkunci.' });
@@ -340,10 +349,10 @@ router.post(
         [userId, date]
       );
       if (existing.length === 0 || !existing[0].clock_in_time) {
-        return res.status(400).json({ success: false, message: 'Anda belum melakukan Clock In hari ini.' });
+        return res.status(400).json({ success: false, message: 'Anda belum absen masuk hari ini.' });
       }
       if (existing[0].clock_out_time) {
-        return res.status(409).json({ success: false, message: 'Anda sudah melakukan Clock Out hari ini.' });
+        return res.status(409).json({ success: false, message: 'Anda sudah absen pulang hari ini.' });
       }
 
       // Ambil shift milik user (prioritaskan jadwal roster harian di employee_schedules)
@@ -404,13 +413,13 @@ router.post(
         [now, photoPath, latitude, longitude, clockOutNote, workDurationSeconds, overtimeSeconds, finalStatus, existing[0].id]
       );
 
-      let successMsg = 'Clock Out berhasil. Terima kasih atas kerja keras Anda hari ini.';
+      let successMsg = 'Absen pulang berhasil. Terima kasih atas kerja keras Anda hari ini.';
       if (isFlexible) {
         if (workDurationSeconds >= minWorkSeconds) {
-          successMsg = `Clock Out berhasil. Target minimal 9 jam kerja harian terpenuhi (${secondsToHMS(workDurationSeconds)}).`;
+          successMsg = `Absen pulang berhasil. Target minimal 9 jam kerja harian terpenuhi (${secondsToHMS(workDurationSeconds)}).`;
         } else {
           const shortage = minWorkSeconds - workDurationSeconds;
-          successMsg = `Clock Out berhasil. Durasi kerja: ${secondsToHMS(workDurationSeconds)} (kurang ${secondsToHMS(shortage)} dari target 9 jam).`;
+          successMsg = `Absen pulang berhasil. Durasi kerja: ${secondsToHMS(workDurationSeconds)} (kurang ${secondsToHMS(shortage)} dari target 9 jam).`;
         }
       }
 
@@ -422,7 +431,7 @@ router.post(
       });
     } catch (err) {
       console.error(err);
-      res.status(500).json({ success: false, message: 'Gagal melakukan Clock Out.' });
+      res.status(500).json({ success: false, message: 'Gagal melakukan absen pulang.' });
     }
   }
 );
@@ -549,7 +558,7 @@ router.post(
         return res.status(400).json({ success: false, message: 'Foto selfie Absen Pulang Lembur wajib diambil.' });
       }
       if (!workFile) {
-        return res.status(400).json({ success: false, message: 'Bukti berkas hasil kerja lembur (PDF, Gambar, atau Dokumen) wajib dilampirkan sebelum Clock Out.' });
+        return res.status(400).json({ success: false, message: 'Bukti berkas hasil kerja lembur (PDF, Gambar, atau Dokumen) wajib dilampirkan sebelum absen pulang lembur.' });
       }
       if (!latitude || !longitude) {
         return res.status(400).json({ success: false, message: 'Lokasi GPS wajib aktif dan terkunci.' });

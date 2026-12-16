@@ -183,11 +183,19 @@ router.post('/logout', requireAuth, (req, res) => {
  * Dipakai oleh frontend untuk cek status login saat halaman dimuat,
  * dan untuk menentukan redirect ke dashboard sesuai role.
  */
-const getSessionHandler = (req, res) => {
-  if (req.session && req.session.user) {
-    return res.json({ success: true, loggedIn: true, user: req.session.user });
+const getSessionHandler = async (req, res) => {
+  if (!req.session || !req.session.user) {
+    return res.json({ success: true, loggedIn: false });
   }
-  res.json({ success: true, loggedIn: false });
+  const user = { ...req.session.user };
+  // Nomor WhatsApp & alamat tidak disimpan di session; dibaca langsung agar form Profil terisi.
+  try {
+    const [rows] = await pool.query('SELECT whatsapp, address FROM users WHERE id = ?', [user.id]);
+    if (rows[0]) Object.assign(user, rows[0]);
+  } catch (err) {
+    console.warn('[Session] Gagal memuat kontak pengguna:', err.message);
+  }
+  res.json({ success: true, loggedIn: true, user });
 };
 
 router.get('/session', getSessionHandler);
@@ -197,46 +205,22 @@ router.get('/me', getSessionHandler);
 /**
  * POST /api/auth/update-profile
  * Update profil karyawan yang sedang login.
- * Hanya bisa update field yang diizinkan (nama, whatsapp, address, position, division).
- * Position dan division diberikan sebagai nama, lalu akan dikonversi ke ID.
+ * Hanya nama, whatsapp, dan alamat. Jabatan & divisi hanya bisa diubah oleh admin.
  */
 router.post('/update-profile', requireAuth, async (req, res) => {
   try {
-    const { full_name, position, division, whatsapp, address } = req.body;
+    const { full_name, whatsapp, address } = req.body;
     const userId = req.session.user.id;
 
     // Validasi input dasar
-    if (!full_name) {
+    if (!full_name || !String(full_name).trim()) {
       return res.status(400).json({ success: false, message: 'Nama lengkap wajib diisi.' });
     }
 
-    // Konversi nama position dan division menjadi ID
-    let positionId = null;
-    let divisionId = null;
-
-    if (position) {
-      const [positionRows] = await pool.query('SELECT id FROM positions WHERE name = ?', [position]);
-      if (positionRows.length > 0) {
-        positionId = positionRows[0].id;
-      } else {
-        return res.status(400).json({ success: false, message: 'Position tidak valid.' });
-      }
-    }
-
-    if (division) {
-      const [divisionRows] = await pool.query('SELECT id FROM divisions WHERE name = ?', [division]);
-      if (divisionRows.length > 0) {
-        divisionId = divisionRows[0].id;
-      } else {
-        return res.status(400).json({ success: false, message: 'Division tidak valid.' });
-      }
-    }
-
-    // Update data pengguna
+    // Update data pengguna (jabatan & divisi sengaja tidak disentuh)
     await pool.query(
-      `UPDATE users SET full_name = ?, whatsapp = ?, address = ?, position_id = ?, division_id = ?
-       WHERE id = ?`,
-      [full_name || null, whatsapp || null, address || null, positionId, divisionId, userId]
+      'UPDATE users SET full_name = ?, whatsapp = ?, address = ? WHERE id = ?',
+      [String(full_name).trim(), whatsapp || null, address || null, userId]
     );
 
     // Update session data agar segera terlihat perubahan

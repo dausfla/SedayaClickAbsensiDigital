@@ -2,34 +2,56 @@
 import { apiGet, apiPost, escapeHtml } from './api.js';
 import { bindInstallButton } from './pwa-register.js';
 
-const tabLogin = document.getElementById('tab-login');
-const tabRegister = document.getElementById('tab-register');
 const formLogin = document.getElementById('form-login');
 const formRegister = document.getElementById('form-register');
 const alertBox = document.getElementById('alert-box');
 
+const ALERT_ERROR = ['bg-light-error-container', 'text-light-on-error-container'];
+const ALERT_OK = ['bg-light-success-container', 'text-light-on-success-container'];
+
 function showAlert(message, type = 'error') {
   alertBox.textContent = message;
-  alertBox.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'bg-green-50', 'text-green-700');
-  if (type === 'error') alertBox.classList.add('bg-red-50', 'text-red-700');
-  else alertBox.classList.add('bg-green-50', 'text-green-700');
+  alertBox.classList.remove('hidden', ...ALERT_ERROR, ...ALERT_OK);
+  alertBox.classList.add(...(type === 'error' ? ALERT_ERROR : ALERT_OK));
 }
 function hideAlert() {
   alertBox.classList.add('hidden');
 }
 
-function switchTab(target) {
+/* Tiga layar dalam satu halaman: Welcome -> Masuk -> Daftar.
+   Memakai #hash supaya tombol Kembali di HP berjalan seperti di aplikasi. */
+const VIEWS = ['welcome', 'masuk', 'daftar'];
+function showView() {
+  const hash = window.location.hash.slice(1);
+  const name = VIEWS.includes(hash) ? hash : 'welcome';
   hideAlert();
-  const loginActive = target === 'login';
-  formLogin.classList.toggle('hidden', !loginActive);
-  formRegister.classList.toggle('hidden', loginActive);
-  tabLogin.classList.toggle('tab-active', loginActive);
-  tabLogin.classList.toggle('text-slate-500', !loginActive);
-  tabRegister.classList.toggle('tab-active', !loginActive);
-  tabRegister.classList.toggle('text-slate-500', loginActive);
+  VIEWS.forEach((v) => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name));
+  window.scrollTo(0, 0);
 }
-tabLogin.addEventListener('click', () => switchTab('login'));
-tabRegister.addEventListener('click', () => switchTab('register'));
+window.addEventListener('hashchange', showView);
+showView();
+
+let langkah = 0;
+const goTo = (name) => { langkah += 1; window.location.hash = name; };
+const goBack = (name) => {
+  if (langkah > 0) { langkah -= 1; window.history.back(); } else window.location.hash = name;
+};
+// Halaman yang dipulihkan browser (tombol Kembali setelah masuk) dimuat ulang agar tombolnya tidak macet
+window.addEventListener('pageshow', (e) => { if (e.persisted) window.location.reload(); });
+document.getElementById('btn-ke-masuk').addEventListener('click', () => goTo('masuk'));
+document.getElementById('btn-masuk-kembali').addEventListener('click', () => goBack('welcome'));
+document.getElementById('tab-register').addEventListener('click', () => goTo('daftar'));
+document.getElementById('tab-login').addEventListener('click', () => goBack('masuk'));
+
+// Tombol Lihat / Tutup kata sandi
+document.querySelectorAll('[data-lihat]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.lihat);
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.textContent = show ? 'Tutup' : 'Lihat';
+  });
+});
 
 function redirectByRole(role) {
   if (role === 'employee') window.location.href = '/employee/dashboard.html';
@@ -63,9 +85,9 @@ function redirectByRole(role) {
     const { divisions, positions } = await apiGet('/auth/meta');
     const divSelect = document.getElementById('reg-division');
     const posSelect = document.getElementById('reg-position');
-    divSelect.innerHTML = '<option value="">Pilih Divisi</option>' +
+    divSelect.innerHTML = '<option value="">Pilih divisi</option>' +
       divisions.map((d) => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
-    posSelect.innerHTML = '<option value="">Pilih Jabatan</option>' +
+    posSelect.innerHTML = '<option value="">Pilih jabatan</option>' +
       positions.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
   } catch (e) {
     console.error('Gagal memuat data master:', e);
@@ -79,13 +101,7 @@ formLogin.addEventListener('submit', async (e) => {
   const originalHtml = submitBtn.innerHTML;
   
   submitBtn.disabled = true;
-  submitBtn.innerHTML = `
-    <div class="flex items-center justify-center gap-2.5">
-      <svg class="w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-      <span>Memverifikasi Kredensial...</span>
-    </div>
-  `;
-  submitBtn.classList.add('opacity-90', 'cursor-wait');
+  submitBtn.textContent = 'Memeriksa...';
 
   const emailVal = document.getElementById('login-email').value.trim();
   const passwordVal = document.getElementById('login-password').value;
@@ -106,40 +122,12 @@ formLogin.addEventListener('submit', async (e) => {
       localStorage.removeItem('saved_email');
     }
 
-    // Tampilkan status sukses di tombol
-    submitBtn.classList.remove('bg-brand-600', 'hover:bg-brand-500');
-    submitBtn.classList.add('bg-emerald-600', 'text-white');
-    submitBtn.innerHTML = `
-      <div class="flex items-center justify-center gap-2">
-        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-        <span>Login Berhasil! Mengalihkan...</span>
-      </div>
-    `;
-
-    // Tampilkan transisi loading layar penuh yang elegan
-    const overlay = document.createElement('div');
-    overlay.className = 'fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center text-white transition-opacity duration-300';
-    overlay.innerHTML = `
-      <div class="relative w-16 h-16 mb-4 flex items-center justify-center">
-        <div class="absolute inset-0 rounded-2xl bg-indigo-500/30 blur-xl animate-pulse"></div>
-        <img src="/icons/icon-192.png" alt="Logo" class="relative w-14 h-14 rounded-2xl ring-2 ring-white/20 shadow-2xl" />
-      </div>
-      <p class="text-sm font-bold text-white tracking-tight">Selamat Datang, ${escapeHtml(user.full_name || 'User')}</p>
-      <div class="w-36 h-1 bg-slate-800 rounded-full mt-3 overflow-hidden">
-        <div class="w-full h-full bg-indigo-500 animate-[pulse_1s_infinite]"></div>
-      </div>
-      <p class="text-[11px] text-slate-400 mt-2 font-mono">Membuka ruang kerja Anda...</p>
-    `;
-    document.body.appendChild(overlay);
-
-    setTimeout(() => {
-      redirectByRole(user.role);
-    }, 450);
+    submitBtn.textContent = 'Membuka aplikasi...';
+    redirectByRole(user.role);
   } catch (err) {
     showAlert(err.message);
     submitBtn.disabled = false;
     submitBtn.innerHTML = originalHtml;
-    submitBtn.classList.remove('opacity-90', 'cursor-wait');
   }
 });
 
@@ -162,7 +150,7 @@ formRegister.addEventListener('submit', async (e) => {
     const result = await apiPost('/auth/register', payload);
     showAlert(result.message, 'success');
     formRegister.reset();
-    setTimeout(() => switchTab('login'), 1800);
+    setTimeout(() => goTo('masuk'), 4000);
   } catch (err) {
     showAlert(err.message);
   } finally {
