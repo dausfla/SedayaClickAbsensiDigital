@@ -15,6 +15,7 @@ require('dns').setDefaultResultOrder('ipv4first');
 require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
+const { forceEmployeeRelogin } = require('./middleware/auth');
 const MySQLStore = require('express-mysql-session')(session);
 const cors = require('cors');
 const helmet = require('helmet');
@@ -95,6 +96,8 @@ app.use(
     }
   })
 );
+
+app.use(forceEmployeeRelogin);
 
 // Rute terproteksi berkas upload (menggantikan express.static publik)
 app.use('/secure-uploads', secureUploadsRoutes);

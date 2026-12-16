@@ -23,7 +23,9 @@ async function handleResponse(res) {
     throw new Error('Respons server tidak valid.');
   }
   if (!res.ok || body.success === false) {
-    throw new Error(body.message || `Terjadi kesalahan (${res.status}).`);
+    const err = new Error(body.message || `Terjadi kesalahan (${res.status}).`);
+    err.status = res.status;
+    throw err;
   }
   return body;
 }

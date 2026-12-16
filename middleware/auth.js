@@ -43,4 +43,16 @@ function requireActiveAccount(req, res, next) {
   next();
 }
 
-module.exports = { requireAuth, requireRole, requireActiveAccount };
+// Semua karyawan yang login sebelum waktu ini diminta login ulang begitu waktunya tiba.
+// Admin & super admin tidak terpengaruh. Majukan tanggalnya bila perlu mengeluarkan karyawan lagi.
+const EMPLOYEE_RELOGIN_AT = Date.parse(process.env.EMPLOYEE_RELOGIN_AT || '2026-12-16T18:00:00+07:00');
+
+function forceEmployeeRelogin(req, res, next) {
+  const s = req.session;
+  if (!s || !s.user || s.user.role !== 'employee') return next();
+  if (Date.now() < EMPLOYEE_RELOGIN_AT || (s.loginAt || 0) >= EMPLOYEE_RELOGIN_AT) return next();
+  // Ganti dengan session kosong (bukan destroy) supaya login pada request yang sama tetap bisa jalan
+  s.regenerate(next);
+}
+
+module.exports = { forceEmployeeRelogin, requireAuth, requireRole, requireActiveAccount };

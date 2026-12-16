@@ -148,6 +148,7 @@ router.post('/login', loginLimiter, async (req, res) => {
       req.session.cookie.maxAge = 12 * 60 * 60 * 1000; // 12 jam
     }
 
+    req.session.loginAt = Date.now();
     // Simpan data minimal & aman di session (tanpa password).
     req.session.user = {
       id: user.id,

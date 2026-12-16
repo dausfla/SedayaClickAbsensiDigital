@@ -348,6 +348,7 @@ async function loadTodayOvertimeStatus() {
 // Aplikasi yang dibiarkan terbuka (mis. sampai besok) diperbarui saat dibuka lagi
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible' || !currentUser || currentView === 'kamera') return;
+  loadSubmissions(true); // sekaligus memastikan sesi masih berlaku
   loadTodayStatus();
   loadTodayOvertimeStatus();
 });
@@ -837,6 +838,11 @@ async function loadSubmissions(silent = false) {
     renderSubmissions();
     loadLeave(); // status pengajuan berubah -> perbarui sisa jatah cuti
   } catch (err) {
+    if (err.status === 401) { // sesi berakhir saat aplikasi terbuka -> langsung ke halaman Masuk
+      sessionStorage.setItem('sesi_berakhir', '1');
+      window.location.replace('/index.html#masuk');
+      return;
+    }
     if (silent || submissions) return;
     $('submission-list').innerHTML = $('recent-submissions').innerHTML = '<p class="py-3">Daftar pengajuan gagal dimuat.</p>';
   }

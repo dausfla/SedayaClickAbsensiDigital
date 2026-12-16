@@ -32,6 +32,11 @@ window.addEventListener('hashchange', showView);
 showView();
 
 let langkah = 0;
+if (sessionStorage.getItem('sesi_berakhir')) {
+  sessionStorage.removeItem('sesi_berakhir');
+  showAlert('Sesi Anda sudah berakhir. Silakan masuk lagi.');
+}
+
 const goTo = (name) => { langkah += 1; window.location.hash = name; };
 const goBack = (name) => {
   if (langkah > 0) { langkah -= 1; window.history.back(); } else window.location.hash = name;
