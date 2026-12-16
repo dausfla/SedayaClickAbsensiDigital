@@ -13,7 +13,9 @@ html, body {
   overscroll-behavior-y: contain;
 }
 
-/* Halaman */
+/* Halaman. --k-x = jarak kiri-kanan, ikut menghindari poni saat HP dimiringkan */
+:root { --k-x: max(24px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
+@media (max-width: 374px) { :root { --k-x: 16px; } }
 .k-page {
   width: 100%;
   max-width: 28rem;
@@ -23,10 +25,34 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: calc(28px + env(safe-area-inset-top, 0px)) 24px calc(32px + env(safe-area-inset-bottom, 0px));
+  padding: calc(28px + env(safe-area-inset-top, 0px)) var(--k-x) calc(32px + env(safe-area-inset-bottom, 0px));
 }
 .k-page-nav { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
-@media (max-width: 374px) { .k-page { padding-left: 16px; padding-right: 16px; } }
+
+/* Alas bilah status (jam & baterai HP): isi halaman tidak tembus di belakangnya saat digulir */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 25;
+  height: env(safe-area-inset-top, 0px);
+  background: #FAF8FF;
+}
+
+/* Judul layar lanjutan menempel di atas, jadi tombol Kembali selalu terjangkau */
+.k-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: calc(-28px - env(safe-area-inset-top, 0px)) calc(var(--k-x) * -1) -4px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) var(--k-x) 12px;
+  background: #FAF8FF;
+}
 
 /* Halaman masuk: tombol WhatsApp mengambang; di layar pendek ikut di bawah halaman agar tidak menutupi tombol lain */
 .k-page-wa { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
@@ -126,8 +152,16 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .k-input.k-input:focus { border-color: #003FB1; box-shadow: 0 0 0 2px rgba(0, 63, 177, 0.2); outline: none; }
 .k-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 349px) { .k-dates { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
-.k-date .k-input.k-input { -webkit-appearance: none; appearance: none; padding: 11px 8px 11px 12px; text-align: left; }
-.k-date input::-webkit-date-and-time-value { text-align: left; }
+/* iPhone memberi lebar & perataan sendiri pada isian tanggal/bulan; dipaksa mengikuti kotaknya */
+input[type="date"].k-input.k-input, input[type="month"].k-input.k-input {
+  -webkit-appearance: none;
+  appearance: none;
+  max-width: 100%;
+  height: 48px;
+  text-align: left;
+}
+.k-date .k-input.k-input { padding: 11px 8px 11px 12px; }
+input.k-input::-webkit-date-and-time-value { text-align: left; }
 .k-date input::-webkit-calendar-picker-indicator { margin: 0; padding: 0; width: 18px; height: 18px; opacity: 0.7; }
 
 /* Label status */
@@ -189,6 +223,18 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   border-radius: 24px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
 }
+/* Alas di belakang menu bawah agar daftar tidak mengintip di celah bawahnya */
+.k-nav-alas {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 29;
+  height: calc(50px + env(safe-area-inset-bottom, 0px));
+  background: #FAF8FF;
+  pointer-events: none;
+}
+.k-nav.hidden + .k-nav-alas { display: none; }
 .nav-btn.nav-btn {
   min-width: 0;
   display: flex;

@@ -136,7 +136,7 @@
 
   <!-- ================= BUAT PENGAJUAN ================= -->
   <main id="view-buat-pengajuan" data-view class="k-page hidden">
-      <header class="flex items-center gap-gutter-md">
+      <header class="k-head">
         <button type="button" data-kembali class="k-round" aria-label="Kembali"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#arrow-back"/></svg></button>
         <h1 class="font-headline text-headline-md">Buat Pengajuan</h1>
       </header>
@@ -261,7 +261,7 @@
 
   <!-- ================= KAMERA (absen & lembur) ================= -->
   <main id="view-kamera" data-view class="k-page hidden" style="padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px))">
-    <header class="flex items-center gap-gutter-md">
+    <header class="k-head">
       <button type="button" data-kembali class="k-round" aria-label="Tutup kamera"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#close"/></svg></button>
       <h1 id="camera-title" class="font-headline text-headline-md">Absen Masuk</h1>
     </header>
@@ -323,7 +323,7 @@
 
   <!-- ================= KONTAK DAN ALAMAT ================= -->
   <main id="view-kontak" data-view class="k-page hidden">
-      <header class="flex items-center gap-gutter-md">
+      <header class="k-head">
         <button type="button" data-kembali class="k-round" aria-label="Kembali"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#arrow-back"/></svg></button>
         <h1 class="font-headline text-headline-md">Kontak dan Alamat</h1>
       </header>
@@ -348,7 +348,7 @@
 
   <!-- ================= KATA SANDI ================= -->
   <main id="view-sandi" data-view class="k-page hidden">
-      <header class="flex items-center gap-gutter-md">
+      <header class="k-head">
         <button type="button" data-kembali class="k-round" aria-label="Kembali"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#arrow-back"/></svg></button>
         <h1 class="font-headline text-headline-md">Kata Sandi</h1>
       </header>
@@ -381,7 +381,7 @@
 
   <!-- ================= JADWAL SHIFT (roster) ================= -->
   <main id="view-roster" data-view class="k-page hidden">
-      <header class="flex items-center gap-gutter-md">
+      <header class="k-head">
         <button type="button" data-kembali class="k-round" aria-label="Kembali"><svg class="k-ikon" aria-hidden="true"><use href="/icons/ikon.svg#arrow-back"/></svg></button>
         <h1 class="font-headline text-headline-md">Jadwal Shift</h1>
       </header>
@@ -413,6 +413,7 @@
     <button type="button" data-nav="lembur" class="nav-btn"><svg class="k-ikon k-ikon-garis" aria-hidden="true"><use href="/icons/ikon.svg#bolt"/></svg><svg class="k-ikon k-ikon-isi" aria-hidden="true"><use href="/icons/ikon.svg#bolt-isi"/></svg><span>Lembur</span></button>
     <button type="button" data-nav="profil" class="nav-btn"><svg class="k-ikon k-ikon-garis" aria-hidden="true"><use href="/icons/ikon.svg#person"/></svg><svg class="k-ikon k-ikon-isi" aria-hidden="true"><use href="/icons/ikon.svg#person-isi"/></svg><span>Profil</span></button>
   </nav>
+  <div class="k-nav-alas" aria-hidden="true"></div>
 
   <script type="module" src="/js/pwa-register.js"></script>
   <script type="module" src="/js/pull-to-refresh.js"></script>
